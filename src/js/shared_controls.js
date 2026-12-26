@@ -302,8 +302,11 @@ $(".ability").bind("keyup change", function () {
 		boostedStat.hide();
 	}
 
-	if (ability === "Supreme Overlord") {
-		$(this).closest(".poke-info").find(".alliesFainted").show();
+	if (ability === "Supreme Overlord" || ability === "Fear the Reaper") {
+		var faintedSelect = $(this).closest(".poke-info").find(".alliesFainted");
+		// Fear the Reaper counts both teams, so it goes higher than Supreme Overlord
+		setFaintedOptions(faintedSelect, ability === "Fear the Reaper" ? 10 : 5);
+		faintedSelect.show();
 	} else {
 		$(this).closest(".poke-info").find(".alliesFainted").val('0');
 		$(this).closest(".poke-info").find(".alliesFainted").hide();
@@ -346,7 +349,19 @@ $("input[name='weather']").change(function () {
 	stickyWeather.updateWeather();
 });
 
+// Rebuilds the fainted dropdown with options from 0 to max, keeping the current choice if it fits
+function setFaintedOptions(select, max) {
+	var words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+	var current = parseInt(select.val()) || 0;
+	select.empty();
+	for (var i = 0; i <= max; i++) {
+		select.append($("<option>").val(i).text(words[i] + (i === 1 ? " ally fainted" : " allies fainted")));
+	}
+	select.val(Math.min(current, max));
+}
+
 var weatherAbilities = {
+	"Shroud Call": "fog",
 	"Drought": "sun",
 	"Orichalcum Pulse": "sun",
 	"Drizzle": "rain",
@@ -434,6 +449,16 @@ $(".move-selector").change(function () {
 	var moveName = $(this).val();
 	var move = moves[moveName] || moves['(No Move)'];
 	var moveGroupObj = $(this).parent();
+	var previousFailedInput = moveGroupObj.children(".move-previous-failed");
+var previousFailedLabel = previousFailedInput.next("label");
+
+if (moveName === "Stomping Tantrum" || moveName === "Temper Flare") {
+    previousFailedInput.show();
+    previousFailedLabel.show();
+} else {
+    previousFailedInput.prop("checked", false).hide();
+    previousFailedLabel.hide();
+}
 	moveGroupObj.children(".move-bp").val(moveName === 'Present' ? 40 : move.bp);
 	var m = moveName.match(HIDDEN_POWER_REGEX);
 	if (m) {
@@ -1197,6 +1222,7 @@ function getMoveDetails(moveInfo, opts) {
 	var isZMove = gen > 6 && moveInfo.find("input.move-z").prop("checked");
 	var isCrit = moveInfo.find(".move-crit").prop("checked");
 	var isStellarFirstUse = moveInfo.find(".move-stellar").prop("checked");
+	var previousMoveFailed = moveInfo.find(".move-previous-failed").prop("checked");
 	var hits = +moveInfo.find(".move-hits").val();
 	var timesUsed = +moveInfo.find(".move-times").val();
 	var timesUsedWithMetronome = moveInfo.find(".metronome").is(':visible') ? +moveInfo.find(".metronome").val() : 1;
@@ -1219,6 +1245,7 @@ function getMoveDetails(moveInfo, opts) {
 	return new calc.Move(gen, moveName, {
 		ability: opts.ability, item: opts.item, useZ: isZMove, useMax: opts.isDynamaxed, overrideMove: opts.overrideMove,
 		isCrit: isCrit, hits: hits, timesUsed: timesUsed, timesUsedWithMetronome: timesUsedWithMetronome,
+		previousMoveFailed: previousMoveFailed,
 		isStellarFirstUse: isStellarFirstUse, overrides: overrides
 	});
 }
@@ -1794,6 +1821,30 @@ function getTerrainEffects() {
 	}
 }
 
+// Turns plain dropdowns into searchable ones, like the species and move menus
+function makeSearchable(selects) {
+	selects.select2({
+		width: "11em",
+		dropdownAutoWidth: true,
+		// keep the select's classes off the wrapper, so find(".ability") still returns only the select
+		adaptContainerCssClass: function () {
+			return null;
+		},
+		matcher: function (term, text) {
+			return text.toUpperCase().indexOf(term.toUpperCase()) === 0 || text.toUpperCase().indexOf(" " + term.toUpperCase()) >= 0;
+		}
+	});
+
+	// refresh the visible text when other code changes the value, e.g. on loading a set
+	var setSelectValue = $.valHooks.select.set;
+	$.valHooks.select.set = function (elem, value) {
+		var result = setSelectValue(elem, value);
+		var search = $(elem).data("select2");
+		if (search && $(elem).is(".ability, .item")) search.initSelection();
+		return result;
+	};
+}
+
 function loadDefaultLists() {
 	$(".set-selector").select2({
 		formatResult: function (object) {
@@ -1921,6 +1972,7 @@ $(document).ready(function () {
 			return text.toUpperCase().indexOf(term.toUpperCase()) === 0 || text.toUpperCase().indexOf(" " + term.toUpperCase()) >= 0;
 		}
 	});
+	makeSearchable($("select.ability, select.item"));
 	$(".set-selector").val(getFirstValidSetOption().id);
 	$(".set-selector").change();
 	$(".terrain-trigger").bind("change keyup", getTerrainEffects);

@@ -712,3 +712,8 @@ table.field {
 .flex-parent {
 	display: flex;
 }
+
+/* let the field button rows use the full panel width */
+.field-info [role="radiogroup"] {
+    width: auto !important;
+}
