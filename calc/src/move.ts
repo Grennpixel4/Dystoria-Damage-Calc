@@ -19,6 +19,7 @@ export class Move implements State.Move {
   hits: number;
   timesUsed?: number;
   timesUsedWithMetronome?: number;
+  previousMoveFailed?: boolean;
   bp: number;
   type: I.TypeName;
   category: I.MoveCategory;
@@ -115,6 +116,7 @@ export class Move implements State.Move {
     }
     this.gen = gen;
     this.name = data.name;
+    this.previousMoveFailed = options.previousMoveFailed;
     this.ability = options.ability;
     this.item = options.item;
     this.useZ = options.useZ;
@@ -183,6 +185,7 @@ export class Move implements State.Move {
 
   clone() {
     return new Move(this.gen, this.originalName, {
+      previousMoveFailed: this.previousMoveFailed,
       ability: this.ability,
       item: this.item,
       useZ: this.useZ,

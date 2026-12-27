@@ -4947,13 +4947,6 @@ var CUSTOM_PATCH = {
         isSlicing: true,
         ignoreDefensive: true
     },
-    'Corroux Rampage': {
-        bp: 130,
-        type: 'Poison',
-        category: 'Physical',
-        makesContact: true,
-        self: { boosts: { atk: -2 } }
-    },
     'Drink Up': { bp: 0, type: 'Poison', category: 'Status' },
     'Enshroud': { bp: 0, type: 'Ghost', category: 'Status', target: 'all' },
     'Ethereal Press': {

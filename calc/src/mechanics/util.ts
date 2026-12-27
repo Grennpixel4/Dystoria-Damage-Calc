@@ -143,8 +143,12 @@ export function getMoveEffectiveness(
   isGhostRevealed?: boolean,
   isGravity?: boolean,
   isRingTarget?: boolean,
+  isEerieFog?: boolean,
 ) {
-  if (isGhostRevealed && type === 'Ghost' && move.hasType('Normal', 'Fighting')) {
+  if (isEerieFog && ((type === 'Ghost' && move.hasType('Normal')) ||
+    (type === 'Normal' && move.hasType('Ghost')))) {
+    return 0.5;
+  } else if (isGhostRevealed && type === 'Ghost' && move.hasType('Normal', 'Fighting')) {
     return 1;
   } else if (isGravity && type === 'Flying' && move.hasType('Ground')) {
     return 1;
@@ -160,6 +164,9 @@ export function getMoveEffectiveness(
     if (move.named('Flying Press')) {
       // Can only do this because flying has no other interactions
       effectiveness *= gen.types.get('flying' as ID)!.effectiveness[type]!;
+    }
+    if (move.named('Grim Revelation') && move.hasType('Dark')) {
+      effectiveness *= gen.types.get('steel' as ID)!.effectiveness[type]!;
     }
     return effectiveness;
   }

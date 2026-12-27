@@ -450,15 +450,15 @@ $(".move-selector").change(function () {
 	var move = moves[moveName] || moves['(No Move)'];
 	var moveGroupObj = $(this).parent();
 	var previousFailedInput = moveGroupObj.children(".move-previous-failed");
-var previousFailedLabel = previousFailedInput.next("label");
+	var previousFailedLabel = previousFailedInput.next("label");
 
-if (moveName === "Stomping Tantrum" || moveName === "Temper Flare") {
-    previousFailedInput.show();
-    previousFailedLabel.show();
-} else {
-    previousFailedInput.prop("checked", false).hide();
-    previousFailedLabel.hide();
-}
+	if (moveName === "Stomping Tantrum" || moveName === "Temper Flare") {
+		previousFailedInput.show();
+		previousFailedLabel.show();
+	} else {
+		previousFailedInput.prop("checked", false).hide();
+		previousFailedLabel.hide();
+	}
 	moveGroupObj.children(".move-bp").val(moveName === 'Present' ? 40 : move.bp);
 	var m = moveName.match(HIDDEN_POWER_REGEX);
 	if (m) {
@@ -1291,6 +1291,7 @@ function createField() {
 	var isAuroraVeil = [$("#auroraVeilL").prop("checked"), $("#auroraVeilR").prop("checked")];
 	var isBattery = [$("#batteryL").prop("checked"), $("#batteryR").prop("checked")];
 	var isPowerSpot = [$("#powerSpotL").prop("checked"), $("#powerSpotR").prop("checked")];
+	var isRoyalDecree = [$("#royalDecreeL").prop("checked"), $("#royalDecreeR").prop("checked")];
 	// TODO: support switching in as well!
 	var isSwitchingOut = [$("#switchingL").prop("checked"), $("#switchingR").prop("checked")];
 
@@ -1321,6 +1322,7 @@ function createField() {
 			isAuroraVeil: isAuroraVeil[i],
 			isBattery: isBattery[i],
 			isPowerSpot: isPowerSpot[i],
+			isRoyalDecree: isRoyalDecree[i],
 			isSwitching: isSwitchingOut[i] ? 'out' : undefined
 		});
 	};
@@ -1516,7 +1518,6 @@ $(".gen").change(function () {
 			params.sort();
 			var path = window.location.pathname + '?' + params;
 			window.history.pushState({}, document.title, path);
-			gtag('config', 'UA-26211653-3', {'page_path': path});
 		}
 	}
 	genWasChanged = true;
@@ -1621,6 +1622,8 @@ function clearField() {
 	$("#batteryR").prop("checked", false);
 	$("#powerSpotL").prop("checked", false);
 	$("#powerSpotR").prop("checked", false);
+	$("#royalDecreeL").prop("checked", false);
+	$("#royalDecreeR").prop("checked", false);
 	$("#switchingL").prop("checked", false);
 	$("#switchingR").prop("checked", false);
 	$(".boost-all").prop("checked", false);

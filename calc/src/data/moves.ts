@@ -4933,7 +4933,91 @@ const ZA_PATCH: {[name: string]: DeepPartial<MoveData>} = {
   },
 };
 
-const SV: {[name: string]: MoveData} = extend(true, {}, SS, SV_PATCH, ZA_PATCH);
+const DYSTORIA_PATCH: {[name: string]: DeepPartial<MoveData>} = {
+  'Aether Pulse': {bp: 60, type: 'Flying', category: 'Special', secondaries: true},
+  'Angelic Flourish': {bp: 80, type: 'Flying', category: 'Special', secondaries: true},
+  'Blazing Cleave': {
+    bp: 75,
+    type: 'Fire',
+    category: 'Physical',
+    target: 'allAdjacentFoes',
+    makesContact: true,
+    secondaries: true,
+  },
+  'Blossom Barrage': {bp: 100, type: 'Fairy', category: 'Special', target: 'allAdjacentFoes'},
+  'Boiling Grasp': {
+    bp: 90,
+    type: 'Water',
+    category: 'Physical',
+    target: 'allAdjacentFoes',
+    makesContact: true,
+    secondaries: true,
+  },
+  'Chillelagh': {
+    bp: 120,
+    type: 'Ice',
+    category: 'Physical',
+    makesContact: true,
+    isSlicing: true,
+    ignoreDefensive: true,
+  },
+  'Drink Up': {bp: 0, type: 'Poison', category: 'Status'},
+  'Enshroud': {bp: 0, type: 'Ghost', category: 'Status', target: 'all'},
+  'Ethereal Press': {
+    bp: 90,
+    type: 'Ghost',
+    category: 'Physical',
+    makesContact: true,
+    overrideOffensiveStat: 'spd',
+  },
+  'Event Horizon': {bp: 0, type: 'Psychic', category: 'Special', target: 'allAdjacentFoes'},
+  'Fang Trap': {bp: 85, type: 'Fire', category: 'Physical', secondaries: true},
+  'Grim Revelation': {
+    bp: 70,
+    type: 'Dark',
+    category: 'Physical',
+    makesContact: true,
+    isSlicing: true,
+  },
+  'Outlet Drain': {
+    bp: 70,
+    type: 'Ghost',
+    category: 'Physical',
+    drain: [1, 2],
+    makesContact: true,
+  },
+  'Phantom Strike': {
+    bp: 80,
+    type: 'Ghost',
+    category: 'Physical',
+    makesContact: true,
+    ignoreDefensive: true,
+  },
+  'Royal Decree': {bp: 0, type: 'Normal', category: 'Status', priority: 5},
+  'Short Circuit': {bp: 65, type: 'Electric', category: 'Special'},
+  'Skill Issue': {bp: 0, type: 'Dark', category: 'Status', priority: 1},
+  'Snaccident': {bp: 70, type: 'Dark', category: 'Special', makesContact: true},
+  'Spectral Barrage': {
+    bp: 130,
+    type: 'Ghost',
+    category: 'Special',
+    self: {boosts: {atk: -2, spa: -2}},
+  },
+  'Tectonic Surge': {bp: 150, type: 'Rock', category: 'Special', target: 'allAdjacentFoes'},
+  'Twincicles': {bp: 50, type: 'Ice', category: 'Special', multihit: 2},
+  'Venostrike': {bp: 65, type: 'Poison', category: 'Physical', makesContact: true},
+  'Verdant Vortex': {
+    bp: 25,
+    type: 'Grass',
+    category: 'Special',
+    multihit: [3, 5],
+    drain: [1, 2],
+  },
+};
+
+const SV: {[name: string]: MoveData} = extend(
+  true, {}, SS, SV_PATCH, ZA_PATCH, DYSTORIA_PATCH
+);
 
 const CHAMPIONS_LIST = Object.keys(SV).filter(m => ![
   '10,000,000 Volt Thunderbolt',

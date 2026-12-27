@@ -1,0 +1,14 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!dist",
+      "!public/original",
+      "!src/assets.json",
+      "!src/legal.json",
+      "!src/types"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } }
+}

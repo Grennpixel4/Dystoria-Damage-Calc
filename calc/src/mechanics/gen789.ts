@@ -56,6 +56,11 @@ export function calculateSMSSSV(
 ) {
   // #region Initial
 
+  if (!field.weather && [attacker, defender].some(p => p.hasAbility('Shroud Call'))) {
+    field.weather = 'Eerie Fog';
+  }
+  if ([attacker, defender].some(p => p.hasAbility('Anchor Zone'))) field.isGravity = true;
+
   checkAirLock(attacker, field);
   checkAirLock(defender, field);
   checkTeraformZero(attacker, field);
@@ -72,9 +77,13 @@ export function calculateSMSSSV(
   checkEntryBoostAbilities(defender, gen);
 
   computeFinalStats(gen, attacker, defender, field, 'def', 'spd', 'spe');
+  applyDystoriaSpeedMods(attacker, field);
+  applyDystoriaSpeedMods(defender, field);
 
   checkIntimidate(gen, attacker, defender);
   checkIntimidate(gen, defender, attacker);
+  checkUnsettle(attacker, defender);
+  checkUnsettle(defender, attacker);
   checkDownload(attacker, defender, field.isWonderRoom);
   checkDownload(defender, attacker, field.isWonderRoom);
   checkWindRider(attacker, field.attackerSide);
@@ -111,11 +120,23 @@ export function calculateSMSSSV(
   }
   if (defender.teraType !== 'Stellar') desc.defenderTera = defender.teraType;
 
-  if (move.named('Photon Geyser', 'Light That Burns the Sky') ||
+  if (move.named(
+    'Photon Geyser', 'Light That Burns the Sky', 'Spectral Barrage', 'Short Circuit'
+  ) ||
       (move.named('Tera Blast') && attacker.teraType) ||
       (move.named('Tera Starstorm') && attacker.teraType && attacker.named('Terapagos-Stellar'))) {
     move.category = attacker.stats.atk > attacker.stats.spa ? 'Physical' : 'Special';
   }
+
+  if (attacker.hasAbility('Scarf Down') &&
+    move.named('Belch', 'Bug Bite', 'Natural Gift', 'Pluck', 'Snaccident')) {
+    move.priority += 1;
+  }
+  if (field.hasWeather('Eerie Fog')) {
+    if (move.named('Shadow Punch')) move.priority += 1;
+    if (move.named('Astonish')) move.priority += 3;
+  }
+  if (field.attackerSide.isRoyalDecree && move.category !== 'Status') move.priority += 1;
 
   const result = new Result(gen, attacker, defender, move, field, 0, desc);
 
@@ -165,7 +186,7 @@ export function calculateSMSSSV(
     'Magma Armor', 'Marvel Scale', "Mind's Eye", 'Mirror Armor',
     'Motor Drive', 'Multiscale', 'Oblivious', 'Overcoat',
     'Own Tempo', 'Pastel Veil', 'Punk Rock', 'Purifying Salt',
-    'Queenly Majesty', 'Sand Veil', 'Sap Sipper', 'Shell Armor',
+    'Queenly Majesty', 'Royal Presence', 'Sand Veil', 'Sap Sipper', 'Shell Armor',
     'Shield Dust', 'Simple', 'Snow Cloak', 'Solid Rock',
     'Soundproof', 'Sticky Hold', 'Storm Drain', 'Sturdy',
     'Suction Cups', 'Sweet Veil', 'Tangled Feet', 'Telepathy',
@@ -234,7 +255,8 @@ export function calculateSMSSSV(
   // Merciless does not ignore Shell Armor, damage dealt to a poisoned Pokemon with Shell Armor
   // will not be a critical hit (UltiMario)
   const isCritical = !defender.hasAbility('Battle Armor', 'Shell Armor') &&
-    (move.isCrit || (attacker.hasAbility('Merciless') && defender.hasStatus('psn', 'tox'))) &&
+    (move.isCrit || (attacker.hasAbility('Merciless') && defender.hasStatus('psn', 'tox')) ||
+      (attacker.hasAbility('Incendia') && defender.hasStatus('brn'))) &&
     move.timesUsed === 1;
 
   let type = move.type;
@@ -246,6 +268,7 @@ export function calculateSMSSSV(
       : field.hasWeather('Rain', 'Heavy Rain') && !holdingUmbrella ? 'Water'
       : field.hasWeather('Sand') ? 'Rock'
       : field.hasWeather('Hail', 'Snow') ? 'Ice'
+      : field.hasWeather('Eerie Fog') ? 'Ghost'
       : 'Normal';
     isMegaSol ? desc.attackerAbility = attacker.ability : desc.weather = field.weather;
     desc.moveType = type;
@@ -372,6 +395,10 @@ export function calculateSMSSSV(
       type = 'Normal';
     } else if ((isDragonize = attacker.hasAbility('Dragonize') && normal)) {
       type = 'Dragon';
+    } else if (attacker.hasAbility('Grave Digger') && normal && field.hasWeather('Eerie Fog')) {
+      type = 'Ground';
+      desc.attackerAbility = attacker.ability;
+      desc.weather = field.weather;
     }
     if (isGalvanize || isPixilate || isRefrigerate || isAerilate || isNormalize || isDragonize) {
       desc.attackerAbility = attacker.ability;
@@ -392,13 +419,15 @@ export function calculateSMSSSV(
       field.defenderSide.isForesight;
   const isRingTarget =
     defender.hasItem('Ring Target') && !defender.hasAbility('Klutz');
+  const isEerieFog = field.hasWeather('Eerie Fog');
   const type1Effectiveness = getMoveEffectiveness(
     gen,
     move,
     defender.types[0],
     isGhostRevealed,
     field.isGravity,
-    isRingTarget
+    isRingTarget,
+    isEerieFog
   );
   const type2Effectiveness = defender.types[1]
     ? getMoveEffectiveness(
@@ -407,7 +436,8 @@ export function calculateSMSSSV(
       defender.types[1],
       isGhostRevealed,
       field.isGravity,
-      isRingTarget
+      isRingTarget,
+      isEerieFog
     )
     : 1;
 
@@ -420,8 +450,19 @@ export function calculateSMSSSV(
       defender.teraType,
       isGhostRevealed,
       field.isGravity,
-      isRingTarget
+      isRingTarget,
+      isEerieFog
     );
+  }
+
+  const defendingTypes = defender.teraType && defender.teraType !== 'Stellar'
+    ? [defender.teraType] : defender.types;
+  if (move.named('Short Circuit') && defendingTypes.includes('Electric')) {
+    typeEffectiveness *= 2;
+  }
+  if (isEerieFog && ((move.hasType('Normal') && defendingTypes.includes('Ghost')) ||
+    (move.hasType('Ghost') && defendingTypes.includes('Normal')))) {
+    desc.weather = field.weather;
   }
 
   if (typeEffectiveness === 0 && move.hasType('Ground') &&
@@ -433,6 +474,7 @@ export function calculateSMSSSV(
     typeEffectiveness = 1;
   }
 
+  desc.typeEffectiveness = typeEffectiveness;
   if (typeEffectiveness === 0) {
     return result;
   }
@@ -492,7 +534,8 @@ export function calculateSMSSSV(
         !defender.hasItem('Iron Ball') && defender.hasAbility('Levitate', 'Eelevate')) ||
       (move.flags.bullet && defender.hasAbility('Bulletproof')) ||
       (move.flags.sound && !move.named('Clangorous Soul') && defender.hasAbility('Soundproof')) ||
-      (move.priority > 0 && defender.hasAbility('Queenly Majesty', 'Dazzling', 'Armor Tail')) ||
+      (move.priority > 0 &&
+        defender.hasAbility('Queenly Majesty', 'Dazzling', 'Armor Tail', 'Royal Presence')) ||
       (move.hasType('Ground') && defender.hasAbility('Earth Eater')) ||
       (move.flags.wind && defender.hasAbility('Wind Rider'))
   ) {
@@ -641,6 +684,8 @@ export function calculateSMSSSV(
     !attacker.hasAbility('Guts') &&
     !move.named('Facade');
   desc.isBurned = applyBurn;
+  desc.typeEffectiveness = typeEffectiveness;
+  desc.stab = stabMod / 4096;
   const finalMods = calculateFinalModsSMSSSV(
     gen,
     attacker,
@@ -667,6 +712,7 @@ export function calculateSMSSSV(
 
   const isSpread = field.gameType !== 'Singles' &&
      ['allAdjacent', 'allAdjacentFoes'].includes(move.target);
+  desc.isSpread = isSpread;
 
   let childDamage: number[] | undefined;
   if (attacker.hasAbility('Parental Bond') && move.hits === 1 && !isSpread) {
@@ -681,6 +727,7 @@ export function calculateSMSSSV(
   for (let i = 0; i < 16; i++) {
     damage[i] =
       getFinalDamage(baseDamage, i, typeEffectiveness, applyBurn, stabMod, finalMod, protect);
+    damage[i] = capForNuhUh(defender, damage[i], desc);
   }
   result.damage = childDamage ? [damage, childDamage] : damage;
 
@@ -767,7 +814,7 @@ export function calculateSMSSSV(
           newFinalMod,
           protect
         );
-        damageArray[i] = newFinalDamage;
+        damageArray[i] = capForNuhUh(defender, newFinalDamage, desc);
       }
       damageMatrix[times] = damageArray;
     }
@@ -829,6 +876,7 @@ export function calculateBasePowerSMSSSV(
     break;
   case 'Low Kick':
   case 'Grass Knot':
+  case 'Event Horizon':
     const w = getWeight(defender, desc, 'defender');
     basePower = w >= 200 ? 120 : w >= 100 ? 100 : w >= 50 ? 80 : w >= 25 ? 60 : w >= 10 ? 40 : 20;
     desc.moveBP = basePower;
@@ -874,6 +922,11 @@ export function calculateBasePowerSMSSSV(
   case 'Smelling Salts':
     basePower = move.bp * (defender.hasStatus('par') ? 2 : 1);
     desc.moveBP = basePower;
+    break;
+  case 'Stomping Tantrum':
+  case 'Temper Flare':
+    basePower = move.bp * (move.previousMoveFailed ? 2 : 1);
+    if (move.previousMoveFailed) desc.moveBP = basePower;
     break;
   case 'Weather Ball':
     const isStrongWinds = field.hasWeather('Strong Winds');
@@ -1088,7 +1141,7 @@ export function calculateBPModsSMSSSV(
 
   if ((move.named('Facade') && attacker.hasStatus('brn', 'par', 'psn', 'tox')) ||
     (move.named('Brine') && defender.curHP() <= defender.maxHP() / 2) ||
-    (move.named('Venoshock') && defender.hasStatus('psn', 'tox')) ||
+    (move.named('Venoshock', 'Venostrike') && defender.hasStatus('psn', 'tox')) ||
     (move.named('Lash Out') && (countBoosts(gen, attacker.boosts) < 0))
   ) {
     bpMods.push(8192);
@@ -1140,9 +1193,24 @@ export function calculateBPModsSMSSSV(
     }
   }
 
+  if (move.named('Event Horizon') && field.isGravity) {
+    bpMods.push(8192);
+    desc.moveBP = basePower * 2;
+  }
+
+  if (move.named('Tectonic Surge') && attacker.curHP() < attacker.maxHP()) {
+    bpMods.push(Math.floor((4096 * attacker.curHP()) / attacker.maxHP()));
+    desc.moveBP = Math.floor((basePower * attacker.curHP()) / attacker.maxHP());
+  }
+
   if (field.attackerSide.isHelpingHand) {
     bpMods.push(6144);
     desc.isHelpingHand = true;
+  }
+
+  if (field.attackerSide.isRoyalDecree) {
+    bpMods.push(5120);
+    desc.isRoyalDecree = true;
   }
 
   // Field effects
@@ -1181,6 +1249,10 @@ export function calculateBPModsSMSSSV(
   ) {
     bpMods.push(6144);
     desc.attackerAbility = attacker.ability;
+  } else if (attacker.hasAbility('Flare Boost') && field.hasWeather('Eerie Fog')) {
+    bpMods.push(6144);
+    desc.attackerAbility = attacker.ability;
+    desc.weather = field.weather;
   }
 
   if (field.attackerSide.isCharge && move.hasType('Electric')) {
@@ -1328,6 +1400,7 @@ export function calculateAttackSMSSSV(
   const attackStat =
     move.named('Body Press')
       ? (field.isWonderRoom ? 'spd' : 'def')
+      : move.named('Ethereal Press') ? 'spd'
       : (move.category === 'Special' ? 'spa' : 'atk');
   // Body Press in Wonder Room uses normal Def, which checkRawStatChanges has moved to SpD
   desc.attackEVs =
@@ -1478,6 +1551,33 @@ export function calculateAtModsSMSSSV(
       desc[move.category === 'Special' ? 'isVesselOfRuin' : 'isTabletsOfRuin'] = true;
     }
     atMods.push(3072);
+  }
+
+  if (attacker.hasAbility('Tavern Brawler') && attacker.abilityOn &&
+    move.category === 'Physical') {
+    atMods.push(8192);
+    desc.attackerAbility = attacker.ability;
+  }
+  if (attacker.hasAbility('Plague Boost') && attacker.hasStatus('psn', 'tox') &&
+    move.category === 'Physical') {
+    atMods.push(6144);
+    desc.attackerAbility = attacker.ability;
+  }
+  const chimericSource = attacker.hasAbility('Chimeric') && getChimericSource(attacker, field);
+  if ((chimericSource === 'Grassy' && move.category === 'Physical') ||
+    (chimericSource === 'Psychic' && move.category === 'Special')) {
+    atMods.push(6144);
+    desc.attackerAbility = attacker.ability;
+    if (hasTerrainSeed(attacker)) {
+      desc.attackerItem = attacker.item;
+    } else {
+      desc.terrain = field.terrain;
+    }
+  }
+  if (attacker.hasAbility('Fear the Reaper') && attacker.alliesFainted) {
+    atMods.push(Math.floor(4096 * (1 + 0.2 * attacker.alliesFainted)));
+    desc.attackerAbility = attacker.ability;
+    desc.alliesFainted = attacker.alliesFainted;
   }
 
   if (isQPActive(attacker, field)) {
@@ -1685,7 +1785,14 @@ function calculateBaseDamageSMSSSV(
   }
 
   const isMegaSol = attacker.hasAbility('Mega Sol');
-  if (
+  if (isMegaSol && field.hasWeather('Rain', 'Heavy Rain') && move.hasType('Fire', 'Water') &&
+    !defender.hasItem('Utility Umbrella')) {
+    // The server applies rain on top of Mega Sol's sun.
+    const isBoosted = move.named('Hydro Steam') && !attacker.hasItem('Utility Umbrella');
+    baseDamage = pokeRound(OF32(baseDamage * (isBoosted ? 9216 : 3072)) / 4096);
+    desc.attackerAbility = attacker.ability;
+    desc.weather = field.weather;
+  } else if (
     (field.hasWeather('Sun') || isMegaSol) &&
       move.named('Hydro Steam') &&
       !attacker.hasItem('Utility Umbrella')
@@ -1706,6 +1813,12 @@ function calculateBaseDamageSMSSSV(
       baseDamage = pokeRound(OF32(baseDamage * 2048) / 4096);
       isMegaSol ? desc.attackerAbility = attacker.ability : desc.weather = field.weather;
     }
+  }
+
+  if (field.hasWeather('Eerie Fog') && move.hasType('Fairy') &&
+    !defender.hasItem('Utility Umbrella')) {
+    baseDamage = pokeRound(OF32(baseDamage * 3276) / 4096);
+    desc.weather = field.weather;
   }
 
   if (isCritical) {
@@ -1832,4 +1945,42 @@ export function calculateFinalModsSMSSSV(
 
 function hasTerrainSeed(pokemon: Pokemon) {
   return pokemon.hasItem('Electric Seed', 'Misty Seed', 'Grassy Seed', 'Psychic Seed');
+}
+
+// Chimeric uses up a held seed at once, and that seed's boost wins over the terrain's.
+function getChimericSource(pokemon: Pokemon, field: Field) {
+  return hasTerrainSeed(pokemon) ? pokemon.item!.split(' ')[0] : field.terrain;
+}
+
+function applyDystoriaSpeedMods(pokemon: Pokemon, field: Field) {
+  let mod = 1;
+  if (pokemon.hasAbility('Shadow Walker') && field.hasWeather('Eerie Fog')) mod = 2;
+  if (pokemon.hasAbility('Storm Chaser') && field.hasWeather(
+    'Hail', 'Snow', 'Sun', 'Harsh Sunshine', 'Sand', 'Rain', 'Heavy Rain', 'Eerie Fog'
+  )) mod = 2;
+  if (pokemon.hasAbility('Tavern Brawler') && pokemon.abilityOn) mod = 1.5;
+  if (pokemon.hasAbility('Plague Boost') && pokemon.hasStatus('psn', 'tox')) mod = 1.5;
+  if (pokemon.hasAbility('Chimeric') && getChimericSource(pokemon, field) === 'Electric') {
+    mod = 1.5;
+  }
+  pokemon.stats.spe = Math.floor(pokemon.stats.spe * mod);
+}
+
+function checkUnsettle(source: Pokemon, target: Pokemon) {
+  if (!source.hasAbility('Unsettle') || !source.abilityOn) return;
+  if (target.hasAbility('Clear Body', 'White Smoke', 'Full Metal Body') ||
+    target.hasItem('Clear Amulet')) {
+    return;
+  }
+  const change = target.hasAbility('Contrary') ? 1 : target.hasAbility('Simple') ? -2 : -1;
+  target.boosts.spa = Math.min(6, Math.max(-6, target.boosts.spa + change));
+  if (target.hasAbility('Competitive')) target.boosts.spa = Math.min(6, target.boosts.spa + 2);
+  if (target.hasAbility('Defiant')) target.boosts.atk = Math.min(6, target.boosts.atk + 2);
+}
+
+// Nuh uh always leaves its holder with 1 HP.
+function capForNuhUh(defender: Pokemon, damage: number, desc: RawDesc) {
+  if (!defender.hasAbility('Nuh uh') || damage < defender.curHP()) return damage;
+  desc.defenderAbility = defender.ability;
+  return defender.curHP() - 1;
 }

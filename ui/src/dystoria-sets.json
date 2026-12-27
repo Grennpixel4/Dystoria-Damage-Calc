@@ -1,0 +1,1527 @@
+{
+  "Aetherdash": {
+    "Dystoria Choice Specs": {
+      "ability": "Aerilate",
+      "item": "Choice Specs",
+      "nature": "Timid",
+      "teraType": "Flying",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Hyper Voice", "Hyper Beam", "Moonblast", "Earth Power"]
+    }
+  },
+  "Akulbore": {
+    "Dystoria Wallbreaker": {
+      "ability": "Refrigerate",
+      "item": "Heavy-Duty Boots",
+      "nature": "Adamant",
+      "teraType": "Ice",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Double-Edge", "Fire Punch", "Ice Shard", "Crunch"]
+    }
+  },
+  "Anticore": {
+    "Dystoria Choice Specs": {
+      "ability": "Adaptability",
+      "item": "Choice Specs",
+      "nature": "Timid",
+      "teraType": "Dragon",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Draco Meteor", "Bug Buzz", "Earth Power", "Dragon Pulse"]
+    },
+    "Dystoria Choice Band": {
+      "ability": "Adaptability",
+      "item": "Choice Band",
+      "nature": "Jolly",
+      "teraType": "Bug",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Megahorn", "Dragon Claw", "U-turn", "Earthquake"]
+    }
+  },
+  "Ashen Ooze": {
+    "Dystoria Nasty Plot": {
+      "ability": "Protosynthesis",
+      "item": "Booster Energy",
+      "nature": "Modest",
+      "teraType": "Fire",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Nasty Plot", "Sludge Bomb", "Fire Blast", "Earth Power"]
+    }
+  },
+  "Blazegor": {
+    "Dystoria Fast Attacker": {
+      "ability": "Tough Claws",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Fire",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Fire Lash", "Knock Off", "Sucker Punch", "Close Combat"]
+    }
+  },
+  "Chandelure-Mega": {
+    "Dystoria Calm Mind": {
+      "ability": "Infiltrator",
+      "item": "Chandelurite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Calm Mind", "Flamethrower", "Shadow Ball", "Energy Ball"]
+    }
+  },
+  "Charring Fangs": {
+    "Dystoria Dragon Dance": {
+      "ability": "Protosynthesis",
+      "item": "Booster Energy",
+      "nature": "Adamant",
+      "teraType": "Dragon",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Dragon Dance", "Flare Blitz", "Fang Trap", "Earthquake"]
+    },
+    "Dystoria Choice Band": {
+      "ability": "Protosynthesis",
+      "item": "Choice Band",
+      "nature": "Adamant",
+      "teraType": "Fire",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Flare Blitz", "Outrage", "Earthquake", "First Impression"]
+    }
+  },
+  "Chesnaught-Mega": {
+    "Dystoria Physically Defensive": {
+      "ability": "Bulletproof",
+      "item": "Chesnaughtite",
+      "nature": "Impish",
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Spikes", "Body Press", "Wood Hammer", "Synthesis"]
+    }
+  },
+  "Chimecho-Mega": {
+    "Dystoria Calm Mind": {
+      "ability": "Levitate",
+      "item": "Chimechite",
+      "nature": "Bold",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Calm Mind", "Psyshock", "Dazzling Gleam", "Recover"]
+    }
+  },
+  "Clefable-Mega": {
+    "Dystoria Calm Mind": {
+      "ability": "Magic Bounce",
+      "item": "Clefablite",
+      "nature": "Bold",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Calm Mind", "Moonblast", "Flamethrower", "Soft-Boiled"]
+    }
+  },
+  "Crabominable-Mega": {
+    "Dystoria Wallbreaker": {
+      "ability": "Iron Fist",
+      "item": "Crabominite",
+      "nature": "Adamant",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Ice Hammer", "Drain Punch", "Earthquake", "Knock Off"]
+    }
+  },
+  "Crustherm": {
+    "Dystoria Wallbreaker": {
+      "ability": "Sheer Force",
+      "item": "Life Orb",
+      "nature": "Adamant",
+      "teraType": "Water",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Boiling Grasp", "Flare Blitz", "Superpower", "Flip Turn"]
+    }
+  },
+  "Crustle-Dystorian": {
+    "Dystoria Drink Up": {
+      "ability": "Tavern Brawler",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Water",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Drink Up", "Waterfall", "Poison Jab", "Ice Spinner"]
+    },
+    "Dystoria Shell Smash": {
+      "ability": "Tavern Brawler",
+      "item": "White Herb",
+      "nature": "Adamant",
+      "teraType": "Water",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Shell Smash", "Waterfall", "Poison Jab", "Ice Spinner"]
+    }
+  },
+  "Cryptroach": {
+    "Dystoria Bulky Support": {
+      "ability": "Shield Dust",
+      "item": "Leftovers",
+      "nature": "Impish",
+      "teraType": "Water",
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Stealth Rock", "Earthquake", "U-turn", "Recover"]
+    }
+  },
+  "Delphox-Mega": {
+    "Dystoria Nasty Plot": {
+      "ability": "Levitate",
+      "item": "Delphoxite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Nasty Plot", "Fire Blast", "Psyshock", "Dazzling Gleam"]
+    }
+  },
+  "Dragalge-Mega": {
+    "Dystoria Bulky Pivot": {
+      "ability": "Regenerator",
+      "item": "Dragalgite",
+      "nature": "Modest",
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Draco Meteor", "Sludge Bomb", "Flip Turn", "Toxic Spikes"]
+    }
+  },
+  "Dragonite-Mega": {
+    "Dystoria Special Attacker": {
+      "ability": "Multiscale",
+      "item": "Dragoninite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Draco Meteor", "Hurricane", "Flamethrower", "Roost"]
+    }
+  },
+  "Drampa-Mega": {
+    "Dystoria Bulky Attacker": {
+      "ability": "Berserk",
+      "item": "Drampanite",
+      "nature": "Modest",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Hyper Voice", "Draco Meteor", "Flamethrower", "Roost"]
+    }
+  },
+  "Driflight": {
+    "Dystoria Fast Attacker": {
+      "ability": "Levitate",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Electric",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Poltergeist", "Supercell Slam", "Knock Off", "Shadow Sneak"]
+    }
+  },
+  "Dusknoir-Mega": {
+    "Dystoria Bulky Attacker": {
+      "ability": "Shroud Call",
+      "item": "Dusknoite",
+      "nature": "Adamant",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Poltergeist", "Brick Break", "Shadow Sneak", "Will-O-Wisp"]
+    }
+  },
+  "Eelektross-Mega": {
+    "Dystoria Coil": {
+      "ability": "Eelevate",
+      "item": "Eelektrossite",
+      "nature": "Adamant",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Coil", "Supercell Slam", "Drain Punch", "Knock Off"]
+    }
+  },
+  "Emboar-Mega": {
+    "Dystoria Wallbreaker": {
+      "ability": "Mold Breaker",
+      "item": "Emboarite",
+      "nature": "Adamant",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Flare Blitz", "Close Combat", "Wild Charge", "Sucker Punch"]
+    }
+  },
+  "Excadrill-Mega": {
+    "Dystoria Swords Dance": {
+      "ability": "Piercing Drill",
+      "item": "Excadrite",
+      "nature": "Jolly",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "Earthquake", "Iron Head", "Rapid Spin"]
+    }
+  },
+  "Falinks-Dystorian": {
+    "Dystoria Bulky Support": {
+      "ability": "Competitive",
+      "item": "Leftovers",
+      "nature": "Calm",
+      "teraType": "Fairy",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 4,
+        "sd": 252
+      },
+      "moves": ["Stealth Rock", "Recover", "Flash Cannon", "Thunder Wave"]
+    }
+  },
+  "Falinks-Mega": {
+    "Dystoria No Retreat": {
+      "ability": "Defiant",
+      "item": "Falinksite",
+      "nature": "Jolly",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["No Retreat", "Close Combat", "Knock Off", "Poison Jab"]
+    }
+  },
+  "Feraligatr-Mega": {
+    "Dystoria Dragon Dance": {
+      "ability": "Dragonize",
+      "item": "Feraligite",
+      "nature": "Adamant",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Dragon Dance", "Return", "Liquidation", "Earthquake"]
+    }
+  },
+  "Floette-Mega": {
+    "Dystoria Calm Mind": {
+      "ability": "Fairy Aura",
+      "item": "Floettite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Calm Mind", "Moonblast", "Psychic", "Giga Drain"]
+    }
+  },
+  "Froslass-Mega": {
+    "Dystoria Fast Attacker": {
+      "ability": "Snow Warning",
+      "item": "Froslassite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Blizzard", "Shadow Ball", "Thunderbolt", "Aurora Veil"]
+    }
+  },
+  "Glimmora-Mega": {
+    "Dystoria Fast Attacker": {
+      "ability": "Adaptability",
+      "item": "Glimmoranite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Power Gem", "Sludge Wave", "Earth Power", "Stealth Rock"]
+    }
+  },
+  "Golduck-Dystorian": {
+    "Dystoria Calm Mind": {
+      "ability": "Fluffy",
+      "item": "Heavy-Duty Boots",
+      "nature": "Timid",
+      "teraType": "Water",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Calm Mind", "Moonblast", "Ice Beam", "Psyshock"]
+    },
+    "Dystoria Bulky Support": {
+      "ability": "Slush Rush",
+      "item": "Heavy-Duty Boots",
+      "nature": "Calm",
+      "teraType": "Water",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 4,
+        "sd": 252
+      },
+      "moves": ["Snowscape", "Roost", "Moonblast", "Ice Beam"]
+    }
+  },
+  "Golisopod-Dystorian": {
+    "Dystoria Wallbreaker": {
+      "ability": "Tough Claws",
+      "item": "Life Orb",
+      "nature": "Adamant",
+      "teraType": "Fire",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Flare Blitz", "Iron Head", "Close Combat", "Bullet Punch"]
+    }
+  },
+  "Golisopod-Mega": {
+    "Dystoria Swords Dance": {
+      "ability": "Tough Claws",
+      "item": "Golisopite",
+      "nature": "Adamant",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Swords Dance", "Leech Life", "Iron Head", "Aqua Jet"]
+    }
+  },
+  "Golurk-Mega": {
+    "Dystoria Bulky Attacker": {
+      "ability": "Unseen Fist",
+      "item": "Golurkite",
+      "nature": "Adamant",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Earthquake", "Poltergeist", "Ice Punch", "Stealth Rock"]
+    }
+  },
+  "Greninja-Mega": {
+    "Dystoria Mixed Attacker": {
+      "ability": "Protean",
+      "item": "Greninjite",
+      "nature": "Naive",
+      "evs": {
+        "at": 4,
+        "sa": 252,
+        "sp": 252
+      },
+      "moves": ["Hydro Pump", "Dark Pulse", "Ice Beam", "Gunk Shot"]
+    }
+  },
+  "Grimslash": {
+    "Dystoria Sharpness": {
+      "ability": "Sharpness",
+      "item": "Life Orb",
+      "nature": "Naive",
+      "teraType": "Dark",
+      "evs": {
+        "at": 252,
+        "sa": 4,
+        "sp": 252
+      },
+      "moves": ["Tachyon Cutter", "Grim Revelation", "Night Slash", "Leaf Blade"]
+    }
+  },
+  "Hawlucha-Mega": {
+    "Dystoria Swords Dance": {
+      "ability": "No Guard",
+      "item": "Hawluchanite",
+      "nature": "Jolly",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "High Jump Kick", "Brave Bird", "Stone Edge"]
+    }
+  },
+  "Heavy Mandible": {
+    "Dystoria Choice Band": {
+      "ability": "Protosynthesis",
+      "item": "Choice Band",
+      "nature": "Jolly",
+      "teraType": "Ground",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Headlong Rush", "Megahorn", "Stone Edge", "U-turn"]
+    }
+  },
+  "Hionishi-Hammaxe": {
+    "Dystoria Wallbreaker": {
+      "ability": "Inner Focus",
+      "item": "Choice Band",
+      "nature": "Adamant",
+      "teraType": "Fighting",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Superpower", "Knock Off", "Ice Punch", "Poison Jab"]
+    }
+  },
+  "Hionishi-Katana": {
+    "Dystoria Fast Attacker": {
+      "ability": "Defiant",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Dark",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Sacred Sword", "Knock Off", "Ice Punch", "Poison Jab"]
+    }
+  },
+  "Hionishi-Scythe": {
+    "Dystoria Choice Specs": {
+      "ability": "Competitive",
+      "item": "Choice Specs",
+      "nature": "Timid",
+      "teraType": "Fighting",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Aura Sphere", "Dark Pulse", "Sludge Bomb", "Earth Power"]
+    }
+  },
+  "Hionishi-Tonfa": {
+    "Dystoria Bulk Up": {
+      "ability": "Own Tempo",
+      "item": "Leftovers",
+      "nature": "Jolly",
+      "teraType": "Steel",
+      "evs": {
+        "hp": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Bulk Up", "Drain Punch", "Knock Off", "Ice Punch"]
+    }
+  },
+  "Hitmonchan-Dystorian": {
+    "Dystoria Bulk Up": {
+      "ability": "Iron Fist",
+      "item": "Leftovers",
+      "nature": "Adamant",
+      "teraType": "Steel",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Bulk Up", "Phantom Strike", "Drain Punch", "Ice Punch"]
+    }
+  },
+  "Hitmonlee-Dystorian": {
+    "Dystoria Choice Band": {
+      "ability": "Reckless",
+      "item": "Choice Band",
+      "nature": "Jolly",
+      "teraType": "Grass",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["High Jump Kick", "Wood Hammer", "Knock Off", "U-turn"]
+    },
+    "Dystoria Mixed Attacker": {
+      "ability": "Scrappy",
+      "item": "Life Orb",
+      "nature": "Naive",
+      "teraType": "Fighting",
+      "evs": {
+        "at": 252,
+        "sa": 4,
+        "sp": 252
+      },
+      "moves": ["High Jump Kick", "Verdant Vortex", "Stone Edge", "U-turn"]
+    }
+  },
+  "Iron Bastion": {
+    "Dystoria Wallbreaker": {
+      "ability": "Quark Drive",
+      "item": "Booster Energy",
+      "nature": "Timid",
+      "teraType": "Ground",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Earth Power", "Sludge Bomb", "Giga Drain", "Psyshock"]
+    }
+  },
+  "Iron Belly": {
+    "Dystoria Assault Vest": {
+      "ability": "Quark Drive",
+      "item": "Assault Vest",
+      "nature": "Modest",
+      "teraType": "Electric",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Hyper Voice", "Thunderbolt", "Volt Switch", "Earth Power"]
+    }
+  },
+  "Iron Grinder": {
+    "Dystoria Rock Polish": {
+      "ability": "Quark Drive",
+      "item": "Booster Energy",
+      "nature": "Adamant",
+      "teraType": "Ground",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Rock Polish", "Earthquake", "Play Rough", "Ice Spinner"]
+    },
+    "Dystoria Choice Band": {
+      "ability": "Quark Drive",
+      "item": "Choice Band",
+      "nature": "Adamant",
+      "teraType": "Ground",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Earthquake", "Play Rough", "Ice Spinner", "Knock Off"]
+    }
+  },
+  "Iron Lullaby": {
+    "Dystoria Choice Specs": {
+      "ability": "Quark Drive",
+      "item": "Choice Specs",
+      "nature": "Timid",
+      "teraType": "Normal",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Boomburst", "Steel Beam", "Overheat", "Volt Switch"]
+    }
+  },
+  "Iron Redundancy": {
+    "Dystoria Fast Attacker": {
+      "ability": "Quark Drive",
+      "item": "Booster Energy",
+      "nature": "Jolly",
+      "teraType": "Electric",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Supercell Slam", "Psychic Fangs", "Rock Slide", "Volt Switch"]
+    }
+  },
+  "Iron Star": {
+    "Dystoria Fast Attacker": {
+      "ability": "Quark Drive",
+      "item": "Booster Energy",
+      "nature": "Jolly",
+      "teraType": "Ghost",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Poltergeist", "Dual Wingbeat", "Supercell Slam", "Shadow Sneak"]
+    }
+  },
+  "Iron Stratus": {
+    "Dystoria Calm Mind": {
+      "ability": "Quark Drive",
+      "item": "Booster Energy",
+      "nature": "Timid",
+      "teraType": "Fairy",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Calm Mind", "Shadow Ball", "Thunderbolt", "Dazzling Gleam"]
+    }
+  },
+  "Iron Vestige": {
+    "Dystoria Fast Attacker": {
+      "ability": "Quark Drive",
+      "item": "Booster Energy",
+      "nature": "Timid",
+      "teraType": "Ground",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Hurricane", "Sludge Bomb", "Earth Power", "Heat Wave"]
+    }
+  },
+  "Kachoron": {
+    "Dystoria Assault Vest": {
+      "ability": "Fluffy",
+      "item": "Assault Vest",
+      "nature": "Adamant",
+      "teraType": "Water",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Psychic Fangs", "Drain Punch", "Stone Edge", "Thunder Punch"]
+    }
+  },
+  "Lavantula": {
+    "Dystoria Sticky Web": {
+      "ability": "Compound Eyes",
+      "item": "Heavy-Duty Boots",
+      "nature": "Timid",
+      "teraType": "Ghost",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Sticky Web", "Bug Buzz", "Fire Blast", "Earth Power"]
+    }
+  },
+  "Loplushie": {
+    "Dystoria Tidy Up": {
+      "ability": "Magic Guard",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Ghost",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Tidy Up", "Return", "Poltergeist", "Taunt"]
+    }
+  },
+  "Lotuzen": {
+    "Dystoria Quiver Dance": {
+      "ability": "Natural Cure",
+      "item": "Leftovers",
+      "nature": "Timid",
+      "teraType": "Fire",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Quiver Dance", "Giga Drain", "Moonblast", "Synthesis"]
+    },
+    "Dystoria Fast Support": {
+      "ability": "Misty Surge",
+      "item": "Leftovers",
+      "nature": "Timid",
+      "teraType": "Steel",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Blossom Barrage", "Leech Seed", "Defog", "Healing Wish"]
+    }
+  },
+  "Malamar-Mega": {
+    "Dystoria Bulky Attacker": {
+      "ability": "Contrary",
+      "item": "Malamarite",
+      "nature": "Adamant",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Superpower", "Knock Off", "Psycho Cut", "Taunt"]
+    }
+  },
+  "Meganium-Mega": {
+    "Dystoria Bulky Attacker": {
+      "ability": "Mega Sol",
+      "item": "Meganiumite",
+      "nature": "Modest",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Solar Beam", "Weather Ball", "Leech Seed", "Synthesis"]
+    }
+  },
+  "Mentamite": {
+    "Dystoria Bulky Support": {
+      "ability": "Regenerator",
+      "item": "Eviolite",
+      "nature": "Bold",
+      "teraType": "Fairy",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Stealth Rock", "Teleport", "Recover", "Psychic Noise"]
+    }
+  },
+  "Mentrattel": {
+    "Dystoria Wallbreaker": {
+      "ability": "Multiscale",
+      "item": "Heavy-Duty Boots",
+      "nature": "Timid",
+      "teraType": "Fairy",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Power Gem", "Psyshock", "Earth Power", "Dazzling Gleam"]
+    }
+  },
+  "Meowstic-F-Mega": {
+    "Dystoria Calm Mind": {
+      "ability": "Trace",
+      "item": "Meowsticite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Calm Mind", "Psyshock", "Dark Pulse", "Energy Ball"]
+    }
+  },
+  "Meowstic-M-Mega": {
+    "Dystoria Nasty Plot": {
+      "ability": "Trace",
+      "item": "Meowsticite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Nasty Plot", "Psychic", "Shadow Ball", "Thunderbolt"]
+    }
+  },
+  "Misdreavus-Dystorian": {
+    "Dystoria Calm Mind": {
+      "ability": "Natural Cure",
+      "item": "Eviolite",
+      "nature": "Bold",
+      "teraType": "Steel",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Calm Mind", "Surf", "Giga Drain", "Strength Sap"]
+    }
+  },
+  "Mismagius-Dystorian": {
+    "Dystoria Calm Mind": {
+      "ability": "Natural Cure",
+      "item": "Leftovers",
+      "nature": "Bold",
+      "teraType": "Steel",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Calm Mind", "Surf", "Giga Drain", "Strength Sap"]
+    }
+  },
+  "Mortapult": {
+    "Dystoria Fast Attacker": {
+      "ability": "Snow Warning",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Ground",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Icicle Crash", "Earthquake", "Stone Edge", "U-turn"]
+    }
+  },
+  "Nidoking-Dystorian": {
+    "Dystoria Fast Attacker": {
+      "ability": "Intimidate",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Dark",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Knock Off", "Phantom Force", "Superpower", "Ice Punch"]
+    }
+  },
+  "Nidoqueen-Dystorian": {
+    "Dystoria Bulky Support": {
+      "ability": "Shroud Call",
+      "item": "Leftovers",
+      "nature": "Impish",
+      "teraType": "Poison",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Spikes", "Foul Play", "Toxic", "Weather Ball"]
+    }
+  },
+  "Ninjinsen": {
+    "Dystoria Swords Dance": {
+      "ability": "Sharpness",
+      "item": "Heavy-Duty Boots",
+      "nature": "Adamant",
+      "teraType": "Bug",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "X-Scissor", "Dual Wingbeat", "Night Slash"]
+    }
+  },
+  "Noctowl-Dystorian": {
+    "Dystoria Bulky Support": {
+      "ability": "Competitive",
+      "item": "Leftovers",
+      "nature": "Timid",
+      "teraType": "Fairy",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Event Horizon", "Shadow Ball", "Toxic", "Defog"]
+    }
+  },
+  "Obsolisc": {
+    "Dystoria Bulky Support": {
+      "ability": "Sturdy",
+      "item": "Leftovers",
+      "nature": "Impish",
+      "teraType": "Fairy",
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Stealth Rock", "Poltergeist", "Knock Off", "Will-O-Wisp"]
+    }
+  },
+  "P0rygone": {
+    "Dystoria Assault Vest": {
+      "ability": "Regenerator",
+      "item": "Assault Vest",
+      "nature": "Adamant",
+      "teraType": "Poison",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Gunk Shot", "Psychic Fangs", "Triple Axel", "U-turn"]
+    }
+  },
+  "Pyroar-Mega": {
+    "Dystoria Fast Attacker": {
+      "ability": "Fire Mane",
+      "item": "Pyroarite",
+      "nature": "Timid",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Fire Blast", "Hyper Voice", "Dark Pulse", "Will-O-Wisp"]
+    }
+  },
+  "Pyrovoi": {
+    "Dystoria Nasty Plot": {
+      "ability": "Prankster",
+      "item": "Heavy-Duty Boots",
+      "nature": "Timid",
+      "teraType": "Fire",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Nasty Plot", "Flamethrower", "Moonblast", "Encore"]
+    }
+  },
+  "Qilinasus": {
+    "Dystoria Tailwind": {
+      "ability": "Wind Rider",
+      "item": "Heavy-Duty Boots",
+      "nature": "Jolly",
+      "teraType": "Fairy",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Tailwind", "Tidy Up", "Play Rough", "Dual Wingbeat"]
+    }
+  },
+  "Raglutton": {
+    "Dystoria Fast Support": {
+      "ability": "Pickpocket",
+      "item": "Leftovers",
+      "nature": "Timid",
+      "teraType": "Poison",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 4,
+        "sp": 252
+      },
+      "moves": ["Dark Pulse", "Sludge Bomb", "Yawn", "Parting Shot"]
+    }
+  },
+  "Raichu-Mega-X": {
+    "Dystoria Fast Attacker": {
+      "ability": "Electric Surge",
+      "item": "Raichunite X",
+      "nature": "Jolly",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Volt Tackle", "Extreme Speed", "Knock Off", "Play Rough"]
+    }
+  },
+  "Rapidusk": {
+    "Dystoria Swords Dance": {
+      "ability": "Chilling Neigh",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Ghost",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "Flare Blitz", "Spirit Shackle", "High Horsepower"]
+    }
+  },
+  "Salachad": {
+    "Dystoria Dragon Dance": {
+      "ability": "Corrosion",
+      "item": "Life Orb",
+      "nature": "Adamant",
+      "teraType": "Ground",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Dragon Dance", "Gunk Shot", "Dragon Claw", "Earthquake"]
+    },
+    "Dystoria Bulky Support": {
+      "ability": "Corrosion",
+      "item": "Black Sludge",
+      "nature": "Careful",
+      "teraType": "Steel",
+      "evs": {
+        "hp": 252,
+        "df": 4,
+        "sd": 252
+      },
+      "moves": ["Toxic Spikes", "Toxic", "Dragon Tail", "Knock Off"]
+    }
+  },
+  "Scolipede-Mega": {
+    "Dystoria Swords Dance": {
+      "ability": "Shell Armor",
+      "item": "Scolipite",
+      "nature": "Adamant",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "Megahorn", "Poison Jab", "Earthquake"]
+    }
+  },
+  "Scovillain-Mega": {
+    "Dystoria Growth": {
+      "ability": "Spicy Spray",
+      "item": "Scovillainite",
+      "nature": "Modest",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Growth", "Flamethrower", "Giga Drain", "Leech Seed"]
+    }
+  },
+  "Scrafty-Mega": {
+    "Dystoria Dragon Dance": {
+      "ability": "Intimidate",
+      "item": "Scraftinite",
+      "nature": "Adamant",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Dragon Dance", "Drain Punch", "Knock Off", "Poison Jab"]
+    }
+  },
+  "Shabluraphim": {
+    "Dystoria Fast Support": {
+      "ability": "Dazzling",
+      "item": "Heavy-Duty Boots",
+      "nature": "Timid",
+      "teraType": "Steel",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Defog", "Roost", "Taunt", "Moonblast"]
+    }
+  },
+  "Sharpedo-Dystorian": {
+    "Dystoria Fast Attacker": {
+      "ability": "Moxie",
+      "item": "Life Orb",
+      "nature": "Jolly",
+      "teraType": "Water",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Spectral Barrage", "Liquidation", "Ice Fang", "Aqua Jet"]
+    }
+  },
+  "Shemurai": {
+    "Dystoria Swords Dance": {
+      "ability": "Wonder Guard",
+      "item": "Heavy-Duty Boots",
+      "nature": "Adamant",
+      "teraType": "Normal",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "Poltergeist", "Smart Strike", "Shadow Sneak"]
+    }
+  },
+  "Skarmory-Mega": {
+    "Dystoria Swords Dance": {
+      "ability": "Stalwart",
+      "item": "Skarmorite",
+      "nature": "Jolly",
+      "evs": {
+        "at": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Swords Dance", "Brave Bird", "Iron Head", "Roost"]
+    }
+  },
+  "Skelaymore": {
+    "Dystoria Bulky Support": {
+      "ability": "Skull Splinter",
+      "item": "Leftovers",
+      "nature": "Impish",
+      "teraType": "Water",
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Stealth Rock", "Headlong Rush", "Knock Off", "Toxic"]
+    }
+  },
+  "Skelaymore-Alola": {
+    "Dystoria Bulky Attacker": {
+      "ability": "Sharpness",
+      "item": "Heavy-Duty Boots",
+      "nature": "Adamant",
+      "teraType": "Ghost",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Poltergeist", "Blazing Cleave", "Shadow Sneak", "Will-O-Wisp"]
+    }
+  },
+  "Skoldurn": {
+    "Dystoria Aurora Veil": {
+      "ability": "Snow Warning",
+      "item": "Heavy-Duty Boots",
+      "nature": "Adamant",
+      "teraType": "Ice",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Aurora Veil", "Flare Blitz", "Icicle Crash", "U-turn"]
+    }
+  },
+  "Skorn": {
+    "Dystoria Assault Vest": {
+      "ability": "Harvest",
+      "item": "Assault Vest",
+      "nature": "Modest",
+      "teraType": "Normal",
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Boomburst", "Giga Drain", "Power Gem", "U-turn"]
+    }
+  },
+  "Smouldering": {
+    "Dystoria Drought": {
+      "ability": "Drought",
+      "item": "Heavy-Duty Boots",
+      "nature": "Modest",
+      "teraType": "Fire",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "sa": 252,
+        "sd": 4,
+        "sp": 252
+      },
+      "moves": ["Tectonic Surge", "Flamethrower", "Earth Power", "Solar Beam"]
+    }
+  },
+  "Spiritomb-Dystorian": {
+    "Dystoria Bulky Support": {
+      "ability": "Gravity Distortion",
+      "item": "Leftovers",
+      "nature": "Bold",
+      "teraType": "Fairy",
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Event Horizon", "Rapid Spin", "Toxic", "Protect"]
+    }
+  },
+  "Sunfauna": {
+    "Dystoria Contrary": {
+      "ability": "Contrary",
+      "item": "Leftovers",
+      "nature": "Adamant",
+      "teraType": "Steel",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Superpower", "Dragon Claw", "Petal Blizzard", "Earthquake"]
+    }
+  },
+  "Tricky Gems": {
+    "Dystoria Bulky Support": {
+      "ability": "Protosynthesis",
+      "item": "Leftovers",
+      "nature": "Impish",
+      "teraType": "Poison",
+      "evs": {
+        "hp": 252,
+        "df": 252,
+        "sd": 4
+      },
+      "moves": ["Spikes", "Will-O-Wisp", "Knock Off", "Earthquake"]
+    }
+  },
+  "Tyranitar-Dystorian": {
+    "Dystoria Choice Band": {
+      "ability": "Drizzle",
+      "item": "Choice Band",
+      "nature": "Adamant",
+      "teraType": "Water",
+      "evs": {
+        "hp": 252,
+        "at": 252,
+        "sd": 4
+      },
+      "moves": ["Liquidation", "Wild Charge", "Aqua Jet", "Ice Punch"]
+    },
+    "Dystoria Dragon Dance": {
+      "ability": "Drizzle",
+      "item": "Leftovers",
+      "nature": "Jolly",
+      "teraType": "Water",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Dragon Dance", "Liquidation", "Wild Charge", "Earthquake"]
+    }
+  },
+  "Valkhalla": {
+    "Dystoria Choice Band": {
+      "ability": "Steely Spirit",
+      "item": "Choice Band",
+      "nature": "Jolly",
+      "teraType": "Normal",
+      "evs": {
+        "at": 252,
+        "df": 4,
+        "sp": 252
+      },
+      "moves": ["Double-Edge", "Play Rough", "Bullet Punch", "U-turn"]
+    }
+  },
+  "Victreebel-Mega": {
+    "Dystoria Wallbreaker": {
+      "ability": "Innards Out",
+      "item": "Victreebelite",
+      "nature": "Modest",
+      "ivs": {
+        "at": 0
+      },
+      "evs": {
+        "hp": 252,
+        "sa": 252,
+        "sd": 4
+      },
+      "moves": ["Leaf Storm", "Sludge Bomb", "Strength Sap", "Sleep Powder"]
+    }
+  }
+}

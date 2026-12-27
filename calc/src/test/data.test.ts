@@ -7,6 +7,15 @@ import {Generations} from './gen';
 
 const pkmn = {Generations: new Generations(Dex)};
 
+// Dystoria's own moves, which the official data does not have.
+const DYSTORIA_MOVES = [
+  'Aether Pulse', 'Angelic Flourish', 'Blazing Cleave', 'Blossom Barrage', 'Boiling Grasp',
+  'Chillelagh', 'Drink Up', 'Enshroud', 'Ethereal Press', 'Event Horizon',
+  'Fang Trap', 'Grim Revelation', 'Outlet Drain', 'Phantom Strike', 'Royal Decree',
+  'Short Circuit', 'Skill Issue', 'Snaccident', 'Spectral Barrage', 'Tectonic Surge',
+  'Twincicles', 'Venostrike', 'Verdant Vortex',
+];
+
 const gens = [1, 2, 3, 4, 5, 6, 7, 8, 9] as I.GenerationNum[];
 
 describe('Generations', () => {
@@ -30,6 +39,7 @@ describe('Generations', () => {
       const p = Array.from(pkmn.Generations.get(gen).items);
       const c = new Map<I.ID, I.Item>();
       for (const item of calc.Generations.get(gen).items) c.set(item.id, item);
+      if (gen === 9) expect(c.delete(calc.toID('Dusknoite'))).toBe(true);
 
       expect(Array.from(c.values()).map(s => s.name).sort()).toEqual(p.map(s => s.name).sort());
       for (const item of p) {
@@ -45,6 +55,9 @@ describe('Generations', () => {
       const p = Array.from(pkmn.Generations.get(gen).moves);
       const c = new Map<I.ID, I.Move>();
       for (const move of calc.Generations.get(gen).moves) c.set(move.id, move);
+      if (gen === 9) {
+        for (const name of DYSTORIA_MOVES) expect(c.delete(calc.toID(name))).toBe(true);
+      }
 
       expect(Array.from(c.values()).map(s => s.name).sort()).toEqual(p.map(s => s.name).sort());
       for (const move of p) {
@@ -103,6 +116,61 @@ describe('Generations', () => {
       }
       expect(c.size).toBe(0);
     }
+  });
+});
+
+describe('Dystoria', () => {
+  const gen = calc.Generations.get(9);
+
+  test('species and forms', () => {
+    expect(gen.species.get(calc.toID('Salachad'))!.types).toEqual(['Poison', 'Dragon']);
+    expect(gen.species.get(calc.toID('Tyranitar'))!.otherFormes).toContain('Tyranitar-Dystorian');
+    expect(gen.items.get(calc.toID('Dusknoite'))!.megaStone).toEqual({Dusknoir: 'Dusknoir-Mega'});
+    expect(calc.Generations.get(8).species.get(calc.toID('Salachad'))).toBeUndefined();
+  });
+
+  test('mechanics', () => {
+    const max = (move: string, ability?: string, status?: 'psn') => calc.calculate(
+      gen,
+      new calc.Pokemon(gen, 'Garchomp', {ability, status}),
+      new calc.Pokemon(gen, 'Blissey', {ability: 'Natural Cure'}),
+      new calc.Move(gen, move)
+    ).range()[1];
+    expect(max('Earthquake', 'Plague Boost', 'psn')).toBeGreaterThan(max('Earthquake'));
+    expect(max('Event Horizon', 'Anchor Zone')).toBeGreaterThan(max('Event Horizon'));
+  });
+
+  // Expected damage comes from battles in the server's own simulator.
+  test('matches the server', () => {
+    const range = (
+      move: string,
+      target: string,
+      field: ConstructorParameters<typeof calc.Field>[0] = {},
+      attacker: {ability?: string; item?: string} = {},
+      ability = 'Honey Gather'
+    ) => calc.calculate(
+      gen,
+      new calc.Pokemon(gen, 'Mew', {ability: 'Honey Gather', ...attacker}),
+      new calc.Pokemon(gen, target, {ability, abilityOn: true}),
+      new calc.Move(gen, move),
+      new calc.Field(field)
+    ).range();
+    const fog = {weather: 'Eerie Fog'} as const;
+    expect(range('Chillelagh', 'Garchomp')).toEqual([360, 428]);
+    expect(range('Grim Revelation', 'Gardevoir')).toEqual([144, 170]);
+    expect(range('Moonblast', 'Garchomp', fog)).toEqual([124, 148]);
+    expect(range('Shadow Ball', 'Snorlax', fog)).toEqual([26, 31]);
+    expect(range('Hyper Voice', 'Gengar', fog)).toEqual([41, 48]);
+    expect(range('Shadow Punch', 'Garchomp', fog, {}, 'Royal Presence')).toEqual([0, 0]);
+    expect(range('Shadow Ball', 'Garchomp', fog, {ability: 'Flare Boost'})).toEqual([99, 117]);
+    expect(range('Flamethrower', 'Garchomp', {weather: 'Rain'}, {ability: 'Mega Sol'}))
+      .toEqual([28, 33]);
+    expect(range('Shadow Ball', 'Garchomp', {}, {ability: 'Chimeric', item: 'Psychic Seed'}))
+      .toEqual([99, 117]);
+    expect(range('Shadow Ball', 'Garchomp', {}, {ability: 'Competitive'}, 'Unsettle'))
+      .toEqual([99, 117]);
+    expect(range('Shadow Ball', 'Garchomp', {attackerSide: {isRoyalDecree: true}})[1])
+      .toBeGreaterThan(range('Shadow Ball', 'Garchomp')[1]);
   });
 });
 

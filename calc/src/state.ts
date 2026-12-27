@@ -33,6 +33,7 @@ export namespace State {
     hits?: number;
     timesUsed?: number;
     timesUsedWithMetronome?: number;
+    previousMoveFailed?: boolean;
     overrides?: Partial<I.Move>;
   }
 
@@ -79,6 +80,7 @@ export namespace State {
     isAuroraVeil?: boolean;
     isBattery?: boolean;
     isPowerSpot?: boolean;
+    isRoyalDecree?: boolean;
     isSteelySpirit?: boolean;
     isSwitching?: 'out' | 'in';
   }

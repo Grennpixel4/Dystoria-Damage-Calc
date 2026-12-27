@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-mantine-color-scheme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="preconnect" href="https://sprites.dystorialab.org" />
+    <link rel="preconnect" href="https://play.pokemonshowdown.com" />
+    <script>
+      try {
+        if (localStorage.getItem('dystoria-calc-layout') === 'original') {
+          location.replace('/original/index.html');
+        }
+      } catch {}
+    </script>
+    <style>
+      html {
+        background: #141316;
+      }
+    </style>
+    <meta
+      name="description"
+      content="Damage calculator for Dystoria, with the server's own Pokémon, moves and abilities."
+    />
+    <title>Dystoria Damage Calculator</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

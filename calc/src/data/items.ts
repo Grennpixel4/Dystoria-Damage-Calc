@@ -483,6 +483,7 @@ const ZA_MEGA_STONES: {[item: string]: {[megaEvolves: string]: string}} = {
   Dragalgite: {Dragalge: 'Dragalge-Mega'},
   Dragoninite: {Dragonite: 'Dragonite-Mega'},
   Drampanite: {Drampa: 'Drampa-Mega'},
+  Dusknoite: {Dusknoir: 'Dusknoir-Mega'},
   Eelektrossite: {Eelektross: 'Eelektross-Mega'},
   Emboarite: {Emboar: 'Emboar-Mega'},
   Excadrite: {Excadrill: 'Excadrill-Mega'},

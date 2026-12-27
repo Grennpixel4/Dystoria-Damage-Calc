@@ -346,6 +346,28 @@ const SV = SS.concat([
   'Piercing Drill',
   'Special Order',
   'Spicy Spray',
+  // Dystoria
+  'Anchor Zone',
+  'Chimeric',
+  'Choke Smoke',
+  'Exodus',
+  'Fear the Reaper',
+  'Grave Digger',
+  'Gravity Distortion',
+  'Herald',
+  'Incendia',
+  'Nuh uh',
+  'Plague Boost',
+  'Proclaimer',
+  'Royal Presence',
+  'Scarf Down',
+  'Shadow Walker',
+  'Shroud Call',
+  'Singularity Drift',
+  'Skull Splinter',
+  'Storm Chaser',
+  'Tavern Brawler',
+  'Unsettle',
 ]);
 
 const CHAMPIONS = SV.filter(a => ![

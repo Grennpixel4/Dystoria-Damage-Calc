@@ -398,7 +398,6 @@ var SV = SS.concat([
     'Storm Chaser',
     'Tavern Brawler',
     'Unsettle',
-    'Vengeful-Core',
 ]);
 var CHAMPIONS = SV.filter(function (a) { return ![
     'Air Lock',

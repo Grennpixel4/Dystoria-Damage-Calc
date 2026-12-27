@@ -10,20 +10,6 @@
     <link type="text/css" rel="stylesheet" href="./css/main.css?" />
     <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css" />
     <link type="text/css" rel="stylesheet" href="./css/dark-theme.css?" id="dark-theme-styles">
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-26211653-3"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'UA-26211653-3');
-
-        window.onerror = function(err, uri, line) {
-            gtag('event', 'exception', {'description': uri + ':' + line + ': ' + err});
-            return false;
-        };
-    </script>
     <!-- Immediately loads the dark theme in order to reduce FOIT -->
     <script>
         // localStorage will only store strings
@@ -46,6 +32,14 @@
         <li><a class="button nav-last purplebutton" href="//smogon.com/forums/" target="_blank">Forum</a></li>
         <li><a class="button greenbutton nav-first nav-last" href="//play.pokemonshowdown.com/">Play</a></li>
     </ul></div>
+    <a id="new-layout" class="button" href="../" style="display: none; position: absolute; top: 8px; right: 8px;">New layout</a>
+    <script type="text/javascript">
+        if (location.pathname.indexOf('/original/') !== -1) {
+            var newLayout = document.getElementById('new-layout');
+            newLayout.style.display = 'block';
+            newLayout.onclick = function () { localStorage.removeItem('dystoria-calc-layout'); };
+        }
+    </script>
 </header>
 
 <!-- START WRAPPER -->
@@ -1086,6 +1080,17 @@
                             <td><div class="right" title="Is the Pok&eacute;mon boosted by an ally's Power Spot ability?">
                                 <input aria-describedby="selectPowerSpotInstruction" class="visually-hidden calc-trigger" type="checkbox" id="powerSpotR" />
                                 <label class="btn btn-xxwide" for="powerSpotR">Power Spot</label>
+                            </div></td>
+                        </tr>
+                        <tr class="gen-specific g9">
+                          <td><div class="left" title="Has an ally used Royal Decree on this Pok&eacute;mon?">
+                              <div hidden id="selectRoyalDecreeInstruction">Has an ally used Royal Decree on this Pok&eacute;mon?</div>
+                                <input aria-describedby="selectRoyalDecreeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="royalDecreeL" />
+                                <label class="btn btn-xxwide" for="royalDecreeL">Royal Decree</label>
+                              </div></td>
+                            <td><div class="right" title="Has an ally used Royal Decree on this Pok&eacute;mon?">
+                                <input aria-describedby="selectRoyalDecreeInstruction" class="visually-hidden calc-trigger" type="checkbox" id="royalDecreeR" />
+                                <label class="btn btn-xxwide" for="royalDecreeR">Royal Decree</label>
                             </div></td>
                         </tr>
                         <tr class="gen-specific g2 g3 g4 g5 g6 g7 g8 g9">

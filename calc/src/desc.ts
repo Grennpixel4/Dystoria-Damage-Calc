@@ -43,6 +43,7 @@ export interface RawDesc {
   isReflect?: boolean;
   isBattery?: boolean;
   isPowerSpot?: boolean;
+  isRoyalDecree?: boolean;
   isCharge?: boolean;
   isFireBoost?: boolean;
   isWonderRoom?: boolean;
@@ -55,6 +56,10 @@ export interface RawDesc {
   terrain?: Terrain;
   weather?: Weather;
   isDefenderDynamaxed?: boolean | 'gmax';
+  // Not part of the sentence; the calculator page lists these as tags.
+  typeEffectiveness?: number;
+  stab?: number;
+  isSpread?: boolean;
 }
 
 export function display(
@@ -1026,6 +1031,9 @@ function buildDescription(description: RawDesc, attacker: Pokemon, defender: Pok
   }
   if (description.isPowerSpot) {
     output += 'Power Spot boosted ';
+  }
+  if (description.isRoyalDecree) {
+    output += 'Royal Decree boosted ';
   }
   if (description.isSwitching) {
     output += 'switching boosted ';
