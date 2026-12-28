@@ -797,6 +797,9 @@ kbd {
   display: flex;
   gap: 6px;
 }
+.editor-actions .mantine-Button-root {
+  height: var(--button-height-md);
+}
 .mantine-Select-option[data-combobox-selected] {
   background: #3b3a3b;
   box-shadow: inset 3px 0 var(--cream);

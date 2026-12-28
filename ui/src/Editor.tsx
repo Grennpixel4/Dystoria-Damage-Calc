@@ -280,7 +280,7 @@ const Pick = memo(function Pick(props: {
 function CopySet({ text }: { text: () => string }) {
   const clipboard = useClipboard({ timeout: 1500 });
   return (
-    <Button size="sm" variant="default" onClick={() => clipboard.copy(text())}>
+    <Button size="sm" w={96} px={6} variant="default" onClick={() => clipboard.copy(text())}>
       {clipboard.error ? 'Copy blocked' : clipboard.copied ? 'Copied' : 'Copy set'}
     </Button>
   );
