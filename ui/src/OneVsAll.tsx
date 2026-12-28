@@ -29,7 +29,8 @@ function useScan(me: PokemonState, field: FieldState, list: Opponent[]) {
   const finished = useRef<unknown[]>([]);
   const shown = useRef<Opponent[]>(undefined);
   useEffect(() => {
-    const inputs = [me, field, list];
+    // By value: opening an opponent with its own weather and coming back makes an equal field.
+    const inputs = [me, JSON.stringify(field), list];
     if (inputs.every((v, i) => v === finished.current[i])) return;
     const fresh = shown.current !== list;
     const rows: Row[] = [];

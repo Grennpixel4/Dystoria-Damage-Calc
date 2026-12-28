@@ -309,6 +309,16 @@ export const TERRAIN: Record<string, State.Field['terrain']> = {
   'Psychic Surge': 'Psychic',
 };
 
+/** The field against a One vs All opponent: its ability replaces mine, not what the user chose. */
+export function fieldAgainst(field: FieldState, mine: string, theirs: string): FieldState {
+  const { weather, terrain } = field;
+  const next = {
+    weather: (!weather || weather === WEATHER[mine] ? WEATHER[theirs] : undefined) ?? weather,
+    terrain: (!terrain || terrain === TERRAIN[mine] ? TERRAIN[theirs] : undefined) ?? terrain,
+  };
+  return next.weather === weather && next.terrain === terrain ? field : { ...field, ...next };
+}
+
 /** Replaces one Pokémon and, when its ability changed, resets weather and terrain to match. */
 export function withPokemon(matchup: Matchup, side: SideKey, next: PokemonState): Matchup {
   const pokemon = [...matchup.pokemon] as Matchup['pokemon'];

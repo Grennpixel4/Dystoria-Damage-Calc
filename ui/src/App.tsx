@@ -34,6 +34,7 @@ import {
   changeForm,
   clearTeam,
   editPokemon,
+  fieldForAll,
   openOpponent,
   renameTeams,
   type Selection,
@@ -173,7 +174,21 @@ const MODES = [
 
 export function App() {
   const [session, setState] = useState(loadSession);
-  const { matchup, teams, picked } = session;
+  const { teams, picked } = session;
+  // In the address, so the browser's Back button returns from a matchup to the list.
+  const [hash, setHash] = useHash({ getInitialValueInEffect: false });
+  const all = hash === ALL_HASH;
+  const [chosen, setChosen] = useState<{ weather?: boolean; terrain?: boolean }>({});
+  if (!all && (chosen.weather || chosen.terrain)) setChosen({});
+  const [mine, theirs] = session.matchup.pokemon;
+  const allField = useMemo(
+    () => fieldForAll(session.matchup.field, mine.ability, theirs.ability, chosen),
+    [session.matchup.field, mine.ability, theirs.ability, chosen],
+  );
+  const matchup = useMemo(
+    () => (all ? { ...session.matchup, field: allField } : session.matchup),
+    [all, session.matchup, allField],
+  );
   const results = useMemo(() => calculateMatchup(matchup), [matchup]);
   const selected = picked ?? bestMove(results);
   const { field, pokemon } = matchup;
@@ -181,12 +196,15 @@ export function App() {
   const tags = useMemo(() => modifiers(matchup, hitSide, hitIndex), [matchup, hitSide, hitIndex]);
   const select = useCallback((next: Selection) => setState((s) => ({ ...s, picked: next })), []);
   const setField = useCallback(
-    (patch: Partial<FieldState>) =>
+    (patch: Partial<FieldState>) => {
+      if (all && 'weather' in patch) setChosen((c) => ({ ...c, weather: true }));
+      if (all && 'terrain' in patch) setChosen((c) => ({ ...c, terrain: true }));
       setState((s) => ({
         ...s,
         matchup: { ...s.matchup, field: { ...s.matchup.field, ...patch } },
-      })),
-    [],
+      }));
+    },
+    [all],
   );
   const setConditions = useCallback(
     (side: SideKey, patch: State.Side) =>
@@ -287,9 +305,6 @@ export function App() {
     },
     [edit],
   );
-  // In the address, so the browser's Back button returns from a matchup to the list.
-  const [hash, setHash] = useHash({ getInitialValueInEffect: false });
-  const all = hash === ALL_HASH;
   // Once opened, the list stays loaded and hidden: coming back costs nothing.
   const [allOpened, setAllOpened] = useState(all);
   if (all && !allOpened) setAllOpened(true);
@@ -298,7 +313,7 @@ export function App() {
       const best = deal ?? take;
       setState((s) =>
         openOpponent(
-          s,
+          { ...s, matchup: { ...s.matchup, field: allField } },
           atLevel(opponent.pokemon, s.matchup.pokemon[0].level),
           best && { side: deal ? 0 : 1, index: best.index },
         ),
@@ -306,10 +321,10 @@ export function App() {
       setHash('');
       scrollTo(0, 0);
     },
-    [setHash],
+    [setHash, allField],
   );
 
-  useEffect(() => saveSession({ matchup, teams }), [matchup, teams]);
+  useEffect(() => saveSession({ matchup: session.matchup, teams }), [session.matchup, teams]);
 
   const actions: Actions = {
     showMove: (side, index) => {
@@ -430,13 +445,6 @@ export function App() {
               }))}
               value={String(editing)}
               onChange={(v) => setEditing(Number(v) as SideKey)}
-              // A tap must not focus the hidden radio: Safari can scroll to where this sticky bar would sit unstuck.
-              onClick={(e) => {
-                const radio = (e.target as Element).closest('label')?.control;
-                if (!(radio instanceof HTMLInputElement)) return;
-                e.preventDefault();
-                setEditing(Number(radio.value) as SideKey);
-              }}
             />
           )}
           <div className="mine">
@@ -459,7 +467,7 @@ export function App() {
           {!all && editor(1)}
           {allOpened && (
             <Activity mode={all ? 'visible' : 'hidden'}>
-              <OneVsAll me={pokemon[0]} field={field} imported={imports.sets} onOpen={openRow} />
+              <OneVsAll me={pokemon[0]} field={allField} imported={imports.sets} onOpen={openRow} />
             </Activity>
           )}
         </div>

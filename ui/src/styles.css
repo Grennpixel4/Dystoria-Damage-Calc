@@ -1147,9 +1147,15 @@ input[data-illegal] {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Both stay laid out in one cell: if the page got shorter during a switch, the browser would move the scroll. */
+  .editors[data-editing] > .mine,
+  .editors[data-editing] > .editor {
+    grid-area: 2 / 1;
+    border: 0;
+  }
   .editors[data-editing="0"] > .editor,
   .editors[data-editing="1"] > .mine {
-    display: none;
+    visibility: hidden;
   }
   .team-head {
     column-gap: 4px;

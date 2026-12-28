@@ -1,4 +1,6 @@
 import {
+  type FieldState,
+  fieldAgainst,
   type Matchup,
   type PokemonState,
   type SideKey,
@@ -102,9 +104,31 @@ export const setTeam = (
     0,
   );
 
-/** Puts a One vs All opponent on the field without touching weather, so the numbers carry over. */
+/**
+ * The field for One vs All, where the One vs One opponent is absent: weather or terrain from its
+ * ability gives way to mine, unless the user chose it there.
+ */
+export function fieldForAll(
+  field: FieldState,
+  mine: string,
+  theirs: string,
+  chosen: { weather?: boolean; terrain?: boolean },
+): FieldState {
+  const { weather, terrain } = field;
+  const next = {
+    weather: weather && !chosen.weather && weather === WEATHER[theirs] ? WEATHER[mine] : weather,
+    terrain: terrain && !chosen.terrain && terrain === TERRAIN[theirs] ? TERRAIN[mine] : terrain,
+  };
+  // The same object when nothing changed, so the list is not calculated again.
+  return next.weather === weather && next.terrain === terrain ? field : { ...field, ...next };
+}
+
+/** Puts a One vs All opponent on the field its row was calculated with, so the numbers carry over. */
 export const openOpponent = (s: Session, opponent: PokemonState, picked?: Selection): Session => ({
-  matchup: { ...s.matchup, pokemon: [s.matchup.pokemon[0], opponent] },
+  matchup: {
+    pokemon: [s.matchup.pokemon[0], opponent],
+    field: fieldAgainst(s.matchup.field, s.matchup.pokemon[0].ability, opponent.ability),
+  },
   teams: withTeam(s.teams, 1, { ...s.teams[1], active: -1 }),
   picked,
 });

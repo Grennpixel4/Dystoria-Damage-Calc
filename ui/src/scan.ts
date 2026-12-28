@@ -6,6 +6,7 @@ import {
   buildPokemon,
   damage,
   type FieldState,
+  fieldAgainst,
   fieldFor,
   loadSet,
   type PokemonState,
@@ -138,13 +139,22 @@ export function atLevel(p: PokemonState, level: number): PokemonState {
 
 /** Prepares one attacker, then compares opponents one at a time so the work can be sliced. */
 export function comparer(me: PokemonState, field: FieldState) {
-  const mine = buildPokemon(me, field);
   const myMoves = me.moves.map((m) => buildMove(me, m));
-  const out = fieldFor(field, 0);
-  const back = fieldFor(field, 1);
+  const prepare = (used: FieldState) => ({
+    used,
+    mine: buildPokemon(me, used),
+    out: fieldFor(used, 0),
+    back: fieldFor(used, 1),
+  });
+  const prepared = new Map<string, ReturnType<typeof prepare>>();
   return (opponent: Opponent): Row => {
     const them = atLevel(opponent.pokemon, me.level);
-    const theirs = buildPokemon(them, field);
+    const against = fieldAgainst(field, me.ability, them.ability);
+    const key = `${against.weather}|${against.terrain}`;
+    const ready = prepared.get(key) ?? prepare(against);
+    prepared.set(key, ready);
+    const { used, mine, out, back } = ready;
+    const theirs = buildPokemon(them, used);
     const deal = strongest(myMoves, mine, theirs, out);
     const take = strongest(
       them.moves.map((m) => buildMove(them, m)),
