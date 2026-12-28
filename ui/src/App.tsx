@@ -430,6 +430,13 @@ export function App() {
               }))}
               value={String(editing)}
               onChange={(v) => setEditing(Number(v) as SideKey)}
+              // A tap must not focus the hidden radio: Safari can scroll to where this sticky bar would sit unstuck.
+              onClick={(e) => {
+                const radio = (e.target as Element).closest('label')?.control;
+                if (!(radio instanceof HTMLInputElement)) return;
+                e.preventDefault();
+                setEditing(Number(radio.value) as SideKey);
+              }}
             />
           )}
           <div className="mine">
