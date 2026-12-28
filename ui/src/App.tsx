@@ -1,12 +1,14 @@
 import { Button, Chip, Group, SegmentedControl, Select, type SelectProps } from '@mantine/core';
 import { useHash } from '@mantine/hooks';
 import type { State } from '@smogon/calc';
-import { Activity, memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { Conditions, Editor } from './Editor';
+import { Activity, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Conditions, Editor, Paste } from './Editor';
 import {
   AURAS,
   bestMove,
   calculateMatchup,
+  critRange,
   type FieldState,
   NO_MOVE,
   type PokemonState,
@@ -14,22 +16,44 @@ import {
   type TypeName,
   updatePokemon,
 } from './engine';
-import { TypeIcon } from './icons';
+import { Sprite, TypeIcon } from './icons';
+import {
+  addTeams,
+  deleteTeam,
+  type Imports,
+  isEdited,
+  type NamedTeam,
+  renameTeam,
+  saveTeam,
+} from './imports';
 import { modifiers } from './modifiers';
 import { OneVsAll } from './OneVsAll';
-import { Stage, TeamStrip } from './Stage';
+import { FormSwitch, Stage, TeamStrip } from './Stage';
 import { atLevel, type Row } from './scan';
 import {
+  changeForm,
   clearTeam,
   editPokemon,
   openOpponent,
+  renameTeams,
   type Selection,
   setTeam,
   swapSides,
   switchTo,
 } from './session';
 import { type Actions, Shortcuts } from './shortcuts';
-import { loadSession, saveSession } from './storage';
+import {
+  loadImports,
+  loadOnLeave,
+  loadSession,
+  loadShowCrit,
+  type OnLeave,
+  saveImports,
+  saveOnLeave,
+  saveSession,
+  saveShowCrit,
+} from './storage';
+import { AskSave, TeamOptions } from './TeamTools';
 
 const WEATHER = [
   { value: '', label: 'No weather' },
@@ -178,16 +202,91 @@ export function App() {
       setState((s) => editPokemon(s, side, change)),
     [],
   );
-  const onTeam = useCallback(
-    (side: SideKey, members: PokemonState[]) =>
-      setState((s) => (members.length ? setTeam(s, side, members) : clearTeam(s, side))),
-    [],
+  const [imports, setImports] = useState(loadImports);
+  const storeImports = useCallback((next: Imports) => {
+    setImports(next);
+    saveImports(next);
+  }, []);
+  const [onLeave, setOnLeaveState] = useState(loadOnLeave);
+  const setOnLeave = (choice: OnLeave) => {
+    setOnLeaveState(choice);
+    saveOnLeave(choice);
+  };
+  const [leaving, setLeaving] = useState<{ side: SideKey; next: (now: Imports) => void }>();
+  const leave = (side: SideKey, save: boolean, next: (now: Imports) => void) => {
+    const now = save ? saveTeam(imports, teams[side]) : imports;
+    if (save) storeImports(now);
+    next(now);
+  };
+  /** Settles a team's edits, then runs what takes its place. */
+  const leaveTeam = (side: SideKey, next: (now: Imports) => void) => {
+    if (onLeave === 'ask' && isEdited(teams[side])) setLeaving({ side, next });
+    else leave(side, onLeave === 'save' && isEdited(teams[side]), next);
+  };
+  const onImport = (side: SideKey, pasted: NamedTeam[]) => {
+    const load = (now: Imports) => {
+      const { imports: next, added } = addTeams(now, pasted);
+      storeImports(next);
+      const team = added.find((t) => t.members.length > 1);
+      const first = added[0]?.members[0];
+      if (team) setState((s) => setTeam(s, side, team.members, team.name));
+      else if (first) setState((s) => editPokemon(s, side, (p) => updatePokemon(p, first)));
+    };
+    if (pasted.some((t) => t.members.length > 1)) leaveTeam(side, load);
+    else load(imports);
+  };
+  const onClearImports = useCallback(() => {
+    const none = { sets: [], teams: [] };
+    storeImports(none);
+    setState((s) => clearTeam(clearTeam(s, 0), 1));
+  }, [storeImports]);
+  const onClearTeam = (side: SideKey) => leaveTeam(side, () => setState((s) => clearTeam(s, side)));
+  const onDeleteTeam = (name: string) => {
+    storeImports(deleteTeam(imports, name));
+    setState((s) =>
+      ([0, 1] as const).reduce(
+        (now, side) => (now.teams[side].name === name ? clearTeam(now, side) : now),
+        s,
+      ),
+    );
+  };
+  const onRenameTeam = (from: string, wanted: string) => {
+    const renamed = renameTeam(imports, from, wanted);
+    if (!renamed) return false;
+    storeImports(renamed.imports);
+    setState((s) => renameTeams(s, from, renamed.name));
+    return true;
+  };
+  const [showCrit, setShowCritState] = useState(loadShowCrit);
+  const setShowCrit = (on: boolean) => {
+    setShowCritState(on);
+    saveShowCrit(on);
+  };
+  const crit = useMemo(
+    () => (showCrit ? critRange(matchup, hitSide, hitIndex) : undefined),
+    [showCrit, matchup, hitSide, hitIndex],
   );
   const onSwitch = useCallback(
     (side: SideKey, index: number) => setState((s) => switchTo(s, side, index)),
     [],
   );
+  const onForm = useCallback(
+    (side: SideKey, species: string) => setState((s) => changeForm(s, side, species)),
+    [],
+  );
   const swap = useCallback(() => setState(swapSides), []);
+  // Narrow screens show one editor at a time.
+  const [editing, setEditing] = useState<SideKey>(0);
+  const editors = useRef<HTMLDivElement>(null);
+  // Drawn at once, so the caller can scroll to it or focus a field in it.
+  const edit = useCallback((side: SideKey) => flushSync(() => setEditing(side)), []);
+  const onEdit = useCallback(
+    (side: SideKey) => {
+      edit(side);
+      editors.current?.scrollIntoView();
+    },
+    [edit],
+  );
   // In the address, so the browser's Back button returns from a matchup to the list.
   const [hash, setHash] = useHash({ getInitialValueInEffect: false });
   const all = hash === ALL_HASH;
@@ -226,6 +325,7 @@ export function App() {
     swap,
     doubles: () => setField({ gameType: field.gameType === 'Singles' ? 'Doubles' : 'Singles' }),
     mode: () => setHash(all ? '' : ALL_HASH),
+    edit,
   };
 
   const editor = (side: SideKey) => (
@@ -233,11 +333,17 @@ export function App() {
       side={side}
       pokemon={pokemon[side]}
       stats={results[side].stats}
+      matchup={all ? undefined : matchup}
+      results={results}
+      selected={selected}
       conditions={field.sides[side]}
       onPokemon={setPokemon}
       onConditions={setConditions}
       hasTeam={teams[side].members.length > 0}
-      onTeam={onTeam}
+      onClearTeam={onClearTeam}
+      imported={imports.sets}
+      onImport={onImport}
+      onClearImports={onClearImports}
     />
   );
 
@@ -270,16 +376,67 @@ export function App() {
             selected={selected}
             onSelect={select}
             onSwitch={onSwitch}
+            onForm={onForm}
+            onEdit={onEdit}
+            savedTeams={imports.teams}
+            onTeam={(side, name) =>
+              leaveTeam(side, (now) => {
+                const team = now.teams.find((t) => t.name === name);
+                if (team) setState((s) => setTeam(s, side, team.members, name));
+              })
+            }
+            teamOptions={(side) => {
+              const { name } = teams[side];
+              return (
+                <TeamOptions
+                  name={name}
+                  onLeave={onLeave}
+                  setOnLeave={setOnLeave}
+                  onRename={(wanted) => !!name && onRenameTeam(name, wanted)}
+                  onDelete={() => name && onDeleteTeam(name)}
+                />
+              );
+            }}
+            crit={crit}
+            showCrit={showCrit}
+            onShowCrit={setShowCrit}
+            pasteTeam={(side) => (
+              <Paste side={side} size="compact-sm" onImport={(pasted) => onImport(side, pasted)} />
+            )}
             field={field}
             modifiers={tags}
           />
         )}
         <FieldBar field={field} setField={setField} swap={swap} />
-        <div className="editors" data-all={all || undefined}>
+        <div
+          ref={editors}
+          className="editors"
+          data-all={all || undefined}
+          data-editing={all ? undefined : editing}
+        >
+          {!all && (
+            <SegmentedControl
+              className="edit-side"
+              transitionDuration={0}
+              aria-label="Pokémon to edit"
+              data={pokemon.map(({ species }, side) => ({
+                value: String(side),
+                label: (
+                  <span className="edit-tab">
+                    <Sprite name={species} className="mini-sprite" />
+                    <span>{species}</span>
+                  </span>
+                ),
+              }))}
+              value={String(editing)}
+              onChange={(v) => setEditing(Number(v) as SideKey)}
+            />
+          )}
           <div className="mine">
             {all && teams[0].members.length > 0 && (
               <TeamStrip team={teams[0]} onSwitch={(index) => onSwitch(0, index)} />
             )}
+            {all && <FormSwitch pokemon={pokemon[0]} onForm={(species) => onForm(0, species)} />}
             {editor(0)}
             {all && (
               <div className="editor">
@@ -295,11 +452,22 @@ export function App() {
           {!all && editor(1)}
           {allOpened && (
             <Activity mode={all ? 'visible' : 'hidden'}>
-              <OneVsAll me={pokemon[0]} field={field} onOpen={openRow} />
+              <OneVsAll me={pokemon[0]} field={field} imported={imports.sets} onOpen={openRow} />
             </Activity>
           )}
         </div>
       </main>
+      {leaving && (
+        <AskSave
+          name={teams[leaving.side].name ?? ''}
+          onCancel={() => setLeaving(undefined)}
+          onAnswer={(save, remember) => {
+            if (remember) setOnLeave(save ? 'save' : 'drop');
+            setLeaving(undefined);
+            leave(leaving.side, save, leaving.next);
+          }}
+        />
+      )}
     </>
   );
 }

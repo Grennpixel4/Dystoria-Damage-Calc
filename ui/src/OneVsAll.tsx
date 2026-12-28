@@ -7,6 +7,8 @@ import {
   comparer,
   formats,
   type Hit,
+  IMPORTED,
+  importedOpponents,
   inFormat,
   type Opponent,
   opponents,
@@ -157,13 +159,17 @@ type SortKey = 'deal' | 'take';
 export const OneVsAll = memo(function OneVsAll(props: {
   me: PokemonState;
   field: FieldState;
+  imported: PokemonState[];
   onOpen: (row: Row) => void;
 }) {
-  const { me, field } = props;
-  const [format, setFormat] = useState(ALL_FORMATS);
+  const { me, field, imported } = props;
+  const [chosen, setFormat] = useState(ALL_FORMATS);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({ key: 'deal', down: true });
-  const list = useMemo(() => opponents().filter((o) => inFormat(o, format)), [format]);
+  const format = chosen === IMPORTED && !imported.length ? ALL_FORMATS : chosen;
+  const saved = useMemo(() => opponents().filter((o) => inFormat(o, format)), [format]);
+  const mine = useMemo(() => importedOpponents(imported), [imported]);
+  const list = format === IMPORTED ? mine : saved;
   const { rows, done } = useScan(me, field, list);
   const search = useDeferredValue(query);
   const sorted = useMemo(() => {
@@ -206,7 +212,7 @@ export const OneVsAll = memo(function OneVsAll(props: {
         <Select
           aria-label="Format"
           searchable
-          data={formats()}
+          data={imported.length ? [IMPORTED, ...formats()] : formats()}
           value={format}
           allowDeselect={false}
           onChange={(v) => v && setFormat(v)}

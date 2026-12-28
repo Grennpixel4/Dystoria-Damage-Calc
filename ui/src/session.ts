@@ -6,13 +6,18 @@ import {
   WEATHER,
   withPokemon,
 } from './engine';
+import { toForm } from './forms';
 
 export interface Selection {
   side: SideKey;
   index: number;
 }
 export interface Team {
+  /** The saved team it came from. */
+  name?: string;
   members: PokemonState[];
+  /** The members as loaded, to tell whether they were edited. */
+  original?: PokemonState[];
   /** Index of the member on the field, or -1 when another Pokémon is being looked at. */
   active: number;
 }
@@ -27,6 +32,11 @@ export const NO_TEAM: Team = { members: [], active: -1 };
 const withTeam = (teams: Session['teams'], side: SideKey, team: Team): Session['teams'] =>
   side === 0 ? [team, teams[1]] : [teams[0], team];
 
+const withActive = (team: Team, next: PokemonState): Team => ({
+  ...team,
+  members: team.members.map((m, i) => (i === team.active ? next : m)),
+});
+
 /** Edits are kept in the team; choosing another species or set leaves the team untouched. */
 export function editPokemon(
   s: Session,
@@ -36,41 +46,61 @@ export function editPokemon(
   const old = s.matchup.pokemon[side];
   const next = change(old);
   const fresh = next.species !== old.species || next.set !== old.set;
-  const { members, active } = s.teams[side];
-  const team = fresh
-    ? { members, active: -1 }
-    : { members: members.map((m, i) => (i === active ? next : m)), active };
+  const oldTeam = s.teams[side];
+  const team = fresh ? { ...oldTeam, active: -1 } : withActive(oldTeam, next);
   return {
     matchup: withPokemon(s.matchup, side, next),
-    teams: members.length ? withTeam(s.teams, side, team) : s.teams,
+    teams: oldTeam.members.length ? withTeam(s.teams, side, team) : s.teams,
     picked: fresh ? undefined : s.picked,
   };
 }
 
-export function switchTo(s: Session, side: SideKey, active: number): Session {
-  const { members } = s.teams[side];
-  const next = members[active];
-  if (!next) return s;
-  const old = s.matchup.pokemon[side].ability;
-  const { field } = s.matchup;
-  const matchup = withPokemon(s.matchup, side, next);
-  // Weather or terrain the user chose survives a switch; what the outgoing ability set does not.
-  if (!WEATHER[next.ability] && field.weather !== WEATHER[old]) {
+/** Weather or terrain the user chose survives; what the outgoing ability set does not. */
+function replace(old: Matchup, side: SideKey, next: PokemonState): Matchup {
+  const { ability } = old.pokemon[side];
+  const { field } = old;
+  const matchup = withPokemon(old, side, next);
+  if (!WEATHER[next.ability] && field.weather !== WEATHER[ability]) {
     matchup.field = { ...matchup.field, weather: field.weather };
   }
-  if (!TERRAIN[next.ability] && field.terrain !== TERRAIN[old]) {
+  if (!TERRAIN[next.ability] && field.terrain !== TERRAIN[ability]) {
     matchup.field = { ...matchup.field, terrain: field.terrain };
   }
+  return matchup;
+}
+
+/** A form change in battle: the same team member, with the same move still shown. */
+export function changeForm(s: Session, side: SideKey, species: string): Session {
+  const next = toForm(s.matchup.pokemon[side], species);
   return {
-    matchup,
-    teams: withTeam(s.teams, side, { members, active }),
+    ...s,
+    matchup: replace(s.matchup, side, next),
+    teams: withTeam(s.teams, side, withActive(s.teams[side], next)),
+  };
+}
+
+export function switchTo(s: Session, side: SideKey, active: number): Session {
+  const next = s.teams[side].members[active];
+  if (!next) return s;
+  return {
+    matchup: replace(s.matchup, side, next),
+    teams: withTeam(s.teams, side, { ...s.teams[side], active }),
     // Keep the opponent's chosen move, so one attack can be checked against a whole team.
     picked: s.picked?.side === side ? undefined : s.picked,
   };
 }
 
-export const setTeam = (s: Session, side: SideKey, members: PokemonState[]): Session =>
-  switchTo({ ...s, teams: withTeam(s.teams, side, { members, active: -1 }) }, side, 0);
+export const setTeam = (
+  s: Session,
+  side: SideKey,
+  members: PokemonState[],
+  name?: string,
+): Session =>
+  switchTo(
+    { ...s, teams: withTeam(s.teams, side, { name, members, original: members, active: -1 }) },
+    side,
+    0,
+  );
 
 /** Puts a One vs All opponent on the field without touching weather, so the numbers carry over. */
 export const openOpponent = (s: Session, opponent: PokemonState, picked?: Selection): Session => ({
@@ -82,6 +112,11 @@ export const openOpponent = (s: Session, opponent: PokemonState, picked?: Select
 export const clearTeam = (s: Session, side: SideKey): Session => ({
   ...s,
   teams: withTeam(s.teams, side, NO_TEAM),
+});
+
+export const renameTeams = (s: Session, from: string, name: string): Session => ({
+  ...s,
+  teams: s.teams.map((t) => (t.name === from ? { ...t, name } : t)) as Session['teams'],
 });
 
 export const swapSides = ({ matchup: m, teams }: Session): Session => ({

@@ -3,6 +3,8 @@ import dystoriaSets from './dystoria-sets.json';
 import {
   bestMove,
   calculateMatchup,
+  critRange,
+  hpLeft,
   loadSet,
   newMatchup,
   setNames,
@@ -53,6 +55,27 @@ describe('matchup', () => {
     ['Mewtwo', /^National Dex Ubers /],
   ])('defaults to a Dystoria or National Dex set: %s', (species, expected) => {
     expect(loadSet(species).set).toMatch(expected);
+  });
+
+  it('works out the HP left after a hit', () => {
+    expect(hpLeft(198, 100)).toEqual([198, 198]);
+    expect(hpLeft(198, 100, [133, 157])).toEqual([41, 65]);
+    expect(hpLeft(198, 50, [90, 110])).toEqual([0, 9]);
+    const matchup = newMatchup('Garchomp', 'Blissey');
+    const [mine, theirs] = calculateMatchup(matchup);
+    for (const m of mine.moves.filter((move) => move.max > 0)) {
+      expect(Math.floor((m.range[0] * 1000) / theirs.maxHP) / 10).toBe(m.min);
+      expect(Math.floor((m.range[1] * 1000) / theirs.maxHP) / 10).toBe(m.max);
+    }
+  });
+
+  it('measures a critical hit beside the normal one', () => {
+    const matchup = newMatchup('Garchomp', 'Blissey');
+    const index = calculateMatchup(matchup)[0].moves.findIndex((m) => m.max > 0);
+    const normal = calculateMatchup(matchup)[0].moves[index]?.range[1] ?? 0;
+    expect(critRange(matchup, 0, index)?.[1]).toBeGreaterThan(normal * 1.4);
+    matchup.pokemon[1].ability = 'Shell Armor';
+    expect(critRange(matchup, 0, index)).toBeUndefined();
   });
 
   it('applies side conditions to the defender', () => {

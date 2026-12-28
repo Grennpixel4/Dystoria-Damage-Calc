@@ -208,15 +208,16 @@ main {
 .fighter {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "art hud" "moves moves" "team team";
+  grid-template-areas: "team team" "art hud" "moves moves";
   gap: 16px 20px;
   align-items: end;
   align-content: start;
 }
 .fighter[data-side="1"] {
-  grid-template-areas: "hud art" "moves moves" "team team";
+  grid-template-areas: "team team" "hud art" "moves moves";
 }
 .fighter-art {
+  position: relative;
   grid-area: art;
   display: flex;
   align-items: end;
@@ -236,20 +237,19 @@ img[data-missing] {
   filter: grayscale(1);
 }
 .fighter-hud {
+  container-type: inline-size;
   grid-area: hud;
   align-self: center;
   padding: 12px 14px;
   background: var(--ink);
 }
-.fighter-name {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
 .fighter-name h2 {
-  font-size: 24px;
-  overflow-wrap: anywhere;
+  /* Long names shrink to stay on one line. */
+  overflow: hidden;
+  font-size: clamp(13px, calc(100cqi / (var(--length) * 0.47)), 24px);
+  line-height: 29px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fighter-name span,
 .fighter-hp {
@@ -261,12 +261,29 @@ img[data-missing] {
 .fighter-types {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   margin: 6px 0 10px;
 }
-.fighter-hp {
+/* Above the picture, so no form can change the size of the card. */
+.fighter-art:has(.forms) {
+  padding-top: 34px;
+}
+.fighter-art .forms {
+  position: absolute;
+  top: 0;
+}
+.mine > .forms {
+  margin: 16px 24px 0;
+}
+.fighter-foot {
+  display: flex;
+  justify-content: flex-end;
   margin-top: 4px;
-  text-align: right;
+}
+.fighter-edit,
+.edit-side {
+  display: none;
 }
 .type-tag {
   display: inline-flex;
@@ -283,6 +300,7 @@ img[data-missing] {
 }
 .hp {
   position: relative;
+  overflow: hidden;
   height: 14px;
   border: 2px solid var(--text);
   background: #0d0c0f;
@@ -302,13 +320,17 @@ img[data-missing] {
     left 0.25s ease-out;
 }
 .hp-lost {
-  background: #57413f;
+  background: #2a2224;
 }
 .hp-maybe {
-  background: repeating-linear-gradient(90deg, var(--hp) 0 3px, #57413f 3px 6px);
+  background: color-mix(in oklab, var(--hp) 55%, #000);
+}
+.hp-crit {
+  background: #a873e8;
 }
 .hp-left {
   background: var(--hp);
+  box-shadow: 1px 0 #0d0c0f;
 }
 .moves {
   grid-area: moves;
@@ -360,17 +382,47 @@ img[data-missing] {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-.team {
+.team-box {
   grid-area: team;
+  align-self: start;
+  padding: 8px 10px;
+  background: var(--ink);
+}
+.team-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 600;
+}
+.team-pick {
+  display: flex;
+  flex: 1 1 0;
+  gap: 4px;
+  min-width: 0;
+}
+.team-pick .mantine-Select-root {
+  flex: 1;
+  min-width: 0;
+}
+.team-head [data-paste] {
+  margin-left: auto;
+}
+.team-head + .team {
+  margin-top: 8px;
+}
+.team {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
 }
-.team button {
+.team button,
+.team span {
+  display: grid;
+  place-items: center;
   height: 48px;
-  background: var(--ink);
+  background: var(--panel);
   outline: 2px solid transparent;
-  text-align: center;
 }
 .team button:hover {
   background: #2a292c;
@@ -450,6 +502,16 @@ img[data-missing] {
 .verdict-text:hover {
   color: var(--text);
 }
+.verdict-crit {
+  margin-top: 10px;
+}
+.verdict-crit label {
+  /* One width for every label, so toggling moves nothing. */
+  justify-content: center;
+  width: 250px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
 .verdict-rolls {
   margin-top: 8px;
   color: var(--muted);
@@ -505,9 +567,6 @@ img[data-missing] {
 }
 .mine > .team {
   padding: 16px 24px 0;
-}
-.mine > .team button {
-  background: var(--panel);
 }
 .editors[data-all] {
   grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
@@ -769,8 +828,41 @@ strong.stat-total {
 [data-boost="-1"] input {
   color: #ee7360;
 }
-.ev-total {
+.ev-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 8px;
+}
+.ev-finder,
+.team-options {
+  display: grid;
+  gap: 12px;
+}
+.ev-plan {
+  display: grid;
+  gap: 2px;
+  min-height: 66px;
+  align-content: center;
+}
+.ev-plan strong {
+  color: var(--cream);
+  font: 600 22px / 1.2 var(--condensed);
+}
+.ev-plan [data-over] {
+  color: #ee7360;
+}
+.ask p {
+  margin: 12px 0 16px;
+}
+.ask-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ask .ask-buttons {
+  margin-top: 20px;
 }
 .ev-total[data-over] {
   color: #ee7360;
@@ -794,6 +886,19 @@ kbd {
     sans-serif;
 }
 .editor-actions {
+  display: grid;
+  gap: 8px;
+}
+.editor-imported {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.editor-imported .more {
+  margin: 0;
+  font-size: 12px;
+}
+.editor-buttons {
   display: flex;
   gap: 6px;
 }
@@ -868,6 +973,10 @@ input[data-illegal] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .editor-actions {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    align-items: center;
+    justify-content: space-between;
     grid-column: 1 / -1;
   }
 }
@@ -921,6 +1030,23 @@ input[data-illegal] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+@container (max-width: 135px) {
+  .fighter-types {
+    gap: 2px;
+  }
+  .fighter-types .type-tag {
+    gap: 1px;
+    padding-right: 3px;
+    font-size: 11px;
+  }
+  .fighter-types .type-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .fighter-hud .fighter-hp {
+    font-size: 11px;
+  }
+}
 @media (max-width: 1100px) {
   .bar {
     grid-template-columns: minmax(0, 1fr);
@@ -941,7 +1067,7 @@ input[data-illegal] {
   .fighter,
   .fighter[data-side="1"] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "art" "hud" "moves" "team";
+    grid-template-areas: "team" "art" "hud" "moves";
   }
   .fighter-hud {
     align-self: stretch;
@@ -956,9 +1082,6 @@ input[data-illegal] {
   }
   .top .mantine-SegmentedControl-root {
     flex: 1 1 100%;
-  }
-  .team {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .top,
   .field,
@@ -979,11 +1102,9 @@ input[data-illegal] {
   .fighter-hud {
     padding: 8px 10px;
   }
-  .fighter-name {
-    display: block;
-  }
   .fighter-name h2 {
-    font-size: 19px;
+    font-size: clamp(13px, calc(100cqi / (var(--length) * 0.47)), 19px);
+    line-height: 23px;
   }
   .move-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1005,7 +1126,45 @@ input[data-illegal] {
   .swap {
     margin-left: 0;
   }
+  .edit-side {
+    display: flex;
+    position: sticky;
+    top: 77px;
+    z-index: 9;
+    border-bottom: 1px solid var(--line);
+  }
+  .edit-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .edit-tab span,
+  .bar-line span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .editors[data-editing="0"] > .editor,
+  .editors[data-editing="1"] > .mine {
+    display: none;
+  }
+  .team-head {
+    column-gap: 4px;
+  }
+  .team-pick {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .fighter-foot {
+    justify-content: space-between;
+  }
+  .fighter-edit {
+    display: block;
+    margin: 0;
+  }
   .editors {
+    scroll-margin-top: 77px;
     grid-template-columns: minmax(0, 1fr);
   }
   .mine + * {
@@ -1017,6 +1176,11 @@ input[data-illegal] {
   }
 }
 /* Some phones claim to have a mouse, so narrow screens count as phones too. */
+@media (max-width: 480px) {
+  .team {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (hover: none), (pointer: coarse), (max-width: 700px) {
   .keys,
   kbd {

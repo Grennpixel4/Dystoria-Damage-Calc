@@ -1,5 +1,6 @@
 import {
   Button,
+  type ButtonProps,
   Checkbox,
   Chip,
   type ComboboxItem,
@@ -17,6 +18,7 @@ import {
 import { useClipboard, useDisclosure } from '@mantine/hooks';
 import type { State } from '@smogon/calc';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { EvFinder } from './EvFinder';
 import {
   abilityNames,
   DOUBLED_AFTER_FAILING,
@@ -26,6 +28,7 @@ import {
   isToggleAbility,
   itemNames,
   loadSet,
+  type Matchup,
   type MoveState,
   makeMove,
   maxFainted,
@@ -37,6 +40,7 @@ import {
   pressNature,
   SIDE_CONDITIONS,
   type SideKey,
+  type SideResult,
   STAT_IDS,
   type StatID,
   type Stats,
@@ -46,10 +50,13 @@ import {
   typeNames,
   updatePokemon,
 } from './engine';
+import { EV_LIMIT } from './evs';
 import { ItemIcon, Sprite, TypeIcon, TypeTag } from './icons';
+import { fetchPastes, type NamedTeam, pasteIds, readTeams, type Source } from './imports';
 import { type Legal, useLegal } from './legal';
-import { TEAM_SIZE } from './session';
-import { formatSet, parseTeam } from './showdown';
+import { rankOptions } from './search';
+import { type Selection, TEAM_SIZE } from './session';
+import { formatSet } from './showdown';
 
 const SPIKES = ['No Spikes', '1', '2', '3'].map((label, i) => ({ value: String(i), label }));
 const STAT_LABELS: Record<StatID, string> = {
@@ -164,34 +171,60 @@ const moveOption = (illegal: boolean, option: ComboboxItem) => {
   );
 };
 
-function Paste(props: {
+export function Paste(props: {
   side: SideKey;
-  update: Update;
-  onTeam: (members: PokemonState[]) => void;
+  size?: ButtonProps['size'];
+  onImport: (pasted: NamedTeam[]) => void;
 }) {
   const [opened, setOpened] = useState(false);
   const [message, setMessage] = useState('');
-  const read = (text: string) => {
-    const { team, skipped } = parseTeam(text);
-    const [first] = team;
-    if (!first) {
-      setMessage(text.trim() ? 'No Pokémon found in that text.' : '');
+  const [note, setNote] = useState('');
+  const [loading, setLoading] = useState(false);
+  const latest = useRef('');
+  const load = (sources: Source[]) => {
+    const { teams, skipped } = readTeams(sources);
+    if (!teams.length) {
+      setMessage(
+        sources.some((source) => source.text.trim()) ? 'No Pokémon found in that text.' : '',
+      );
       return;
     }
-    if (team.length > 1) props.onTeam(team.slice(0, TEAM_SIZE));
-    else props.update(first);
-    const extra = team.length - TEAM_SIZE;
+    props.onImport(teams);
+    const full = teams.filter((t) => t.members.length > 1).length;
+    const missing = [...new Set(skipped)];
+    const more = missing.length - 8;
     const notes = [
-      skipped.length > 0 && `Loaded without: ${skipped.join(', ')}.`,
-      extra > 0 && `Kept the first ${TEAM_SIZE} Pokémon and left out ${extra}.`,
+      full > 1 && `Added ${full} teams. Switch between them in the team list above the Pokémon.`,
+      missing.length > 0 &&
+        `${full > 1 ? 'Everything' : 'Added. Everything'} loaded except these, which the calculator doesn't have: ${missing.slice(0, 8).join(', ')}${more > 0 ? ` and ${more} more` : ''}.`,
+      teams.some((t) => t.members.length > TEAM_SIZE) &&
+        `A team holds ${TEAM_SIZE} Pokémon. The rest are in your imported sets.`,
     ].filter(Boolean);
-    setMessage(notes.join(' '));
+    setNote(notes.join(' '));
     if (!notes.length) setOpened(false);
+  };
+  const read = async (text: string) => {
+    latest.current = text;
+    const ids = pasteIds(text);
+    setLoading(!!ids);
+    setMessage('');
+    setNote('');
+    if (!ids) return load([{ name: '', text }]);
+    const pasted = await fetchPastes(ids).catch(() => undefined);
+    // The box was edited or closed while the link loaded.
+    if (latest.current !== text) return;
+    setLoading(false);
+    if (pasted === undefined) setMessage('Could not load that PokéPaste link.');
+    else load(pasted);
   };
   return (
     <Popover
       opened={opened}
       onChange={setOpened}
+      onClose={() => {
+        latest.current = '';
+        setLoading(false);
+      }}
       width={320}
       position="bottom-end"
       trapFocus
@@ -201,10 +234,11 @@ function Paste(props: {
       <Popover.Target>
         <Button
           data-paste={props.side}
-          size="sm"
+          size={props.size ?? 'sm'}
           variant="default"
           onClick={() => {
             setMessage('');
+            setNote('');
             setOpened((o) => !o);
           }}
         >
@@ -214,12 +248,17 @@ function Paste(props: {
       <Popover.Dropdown>
         <Textarea
           data-autofocus
-          label="Showdown set or team"
-          description="Loads as soon as you paste."
+          label="Showdown sets or PokéPaste links"
+          description={loading ? 'Loading from PokéPaste…' : 'Loads as soon as you paste.'}
           rows={8}
           error={message}
           onChange={(e) => read(e.currentTarget.value)}
         />
+        {note && (
+          <p className="field-note" role="status">
+            {note}
+          </p>
+        )}
       </Popover.Dropdown>
     </Popover>
   );
@@ -232,10 +271,17 @@ const Pick = memo(function Pick(props: {
   update: Update;
   onCopy: () => string;
   hasTeam: boolean;
-  onTeam: Props['onTeam'];
+  onClearTeam: Props['onClearTeam'];
+  imported: PokemonState[];
+  onImport: Props['onImport'];
+  onClearImports: Props['onClearImports'];
 }) {
-  const { side, species, set, update, onTeam } = props;
-  const sets = setNames(species);
+  const { side, species, set, update, imported } = props;
+  const [filtered, setFiltered] = useState(false);
+  const only = filtered && imported.length > 0;
+  const importedSpecies = useMemo(() => new Set(imported.map((p) => p.species)), [imported]);
+  const own = imported.filter((p) => p.species === species);
+  const sets = [...own.map((p) => p.set), ...(only ? [] : setNames(species))];
   return (
     <div className="editor-pick">
       <LongSelect
@@ -253,7 +299,18 @@ const Pick = memo(function Pick(props: {
         nothingFoundMessage="No Pokémon by that name"
         comboboxProps={{ width: 340, position: 'bottom-start' }}
         leftSection={<Sprite name={species} className="mini-sprite" />}
-        onChange={(name) => name && update(loadSet(name))}
+        filter={
+          only
+            ? ({ options, ...rest }) =>
+                rankOptions({
+                  ...rest,
+                  options: options.filter((o) => 'value' in o && importedSpecies.has(o.value)),
+                })
+            : rankOptions
+        }
+        onChange={(name) =>
+          name && update((only && imported.find((p) => p.species === name)) || loadSet(name))
+        }
         renderOption={renderSpecies}
       />
       <Select
@@ -262,16 +319,41 @@ const Pick = memo(function Pick(props: {
         data={sets.includes(set) ? sets : [set, ...sets]}
         value={set}
         allowDeselect={false}
-        onChange={(name) => name && update(loadSet(species, name))}
+        onChange={(name) =>
+          name && update(own.find((p) => p.set === name) ?? loadSet(species, name))
+        }
       />
       <div className="editor-actions">
-        <Paste side={side} update={update} onTeam={(members) => onTeam(side, members)} />
-        <CopySet text={props.onCopy} />
-        {props.hasTeam && (
-          <Button size="sm" variant="default" onClick={() => onTeam(side, [])}>
-            Clear team
-          </Button>
+        {imported.length > 0 && (
+          <div className="editor-imported">
+            <Checkbox
+              size="xs"
+              label={`Imported only (${imported.length})`}
+              title="Only show imported sets in both lists"
+              checked={only}
+              onChange={(e) => setFiltered(e.currentTarget.checked)}
+            />
+            <UnstyledButton
+              className="more"
+              aria-label="Clear imported sets and teams"
+              onClick={() => {
+                if (confirm('Delete all imported sets and teams? This cannot be undone.'))
+                  props.onClearImports();
+              }}
+            >
+              Clear
+            </UnstyledButton>
+          </div>
         )}
+        <div className="editor-buttons">
+          <Paste side={side} onImport={(pasted) => props.onImport(side, pasted)} />
+          <CopySet text={props.onCopy} />
+          {props.hasTeam && (
+            <Button size="sm" variant="default" onClick={() => props.onClearTeam(side)}>
+              Clear team
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -664,12 +746,18 @@ interface Props {
   side: SideKey;
   pokemon: PokemonState;
   stats: Stats;
+  /** Left out when there is no single opponent. */
+  matchup?: Matchup;
+  results: [SideResult, SideResult];
+  selected: Selection;
   conditions: State.Side;
   onPokemon: (side: SideKey, change: (p: PokemonState) => PokemonState) => void;
   onConditions: (side: SideKey, patch: State.Side) => void;
   hasTeam: boolean;
-  /** An empty list removes the team. */
-  onTeam: (side: SideKey, members: PokemonState[]) => void;
+  onClearTeam: (side: SideKey) => void;
+  imported: PokemonState[];
+  onImport: (side: SideKey, pasted: NamedTeam[]) => void;
+  onClearImports: () => void;
 }
 
 export const Editor = memo(function Editor(props: Props) {
@@ -702,7 +790,10 @@ export const Editor = memo(function Editor(props: Props) {
         update={update}
         onCopy={copy}
         hasTeam={props.hasTeam}
-        onTeam={props.onTeam}
+        onClearTeam={props.onClearTeam}
+        imported={props.imported}
+        onImport={props.onImport}
+        onClearImports={props.onClearImports}
       />
       <div className="editor-traits">
         <Ability
@@ -757,9 +848,20 @@ export const Editor = memo(function Editor(props: Props) {
             />
           ))}
         </div>
-        <p className="ev-total" data-over={evTotal > 510 || undefined}>
-          {evTotal} of 510 EVs used
-        </p>
+        <div className="ev-foot">
+          <p className="ev-total" data-over={evTotal > EV_LIMIT || undefined}>
+            {evTotal} of {EV_LIMIT} EVs used
+          </p>
+          {props.matchup && (
+            <EvFinder
+              matchup={props.matchup}
+              results={props.results}
+              side={side}
+              selected={props.selected}
+              onEvs={(evs) => update((old) => ({ evs: { ...old.evs, ...evs } }))}
+            />
+          )}
+        </div>
       </div>
 
       <Conditions side={side} conditions={props.conditions} onChange={props.onConditions} />

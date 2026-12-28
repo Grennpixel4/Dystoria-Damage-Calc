@@ -16,6 +16,7 @@ import {
 import leftOut from './nd-dystoria-ou.json';
 
 export const ALL_FORMATS = 'All formats';
+export const IMPORTED = 'Imported sets';
 export const DYSTORIA = 'Dystoria';
 export const ND_DYSTORIA_OU = 'National Dex OU Dystoria';
 const NO_SET = 'No saved set';
@@ -56,6 +57,13 @@ export function opponents() {
   });
   return cached;
 }
+
+export const importedOpponents = (sets: PokemonState[]): Opponent[] =>
+  sets.map((pokemon) => ({
+    pokemon,
+    format: IMPORTED,
+    label: `${pokemon.species} ${pokemon.set}`,
+  }));
 
 const dystoria = new Set(assets.dystoria);
 /** Banned in the server's [ND] Dystoria OU, or not fully evolved. */

@@ -15,8 +15,8 @@ const HELP = [
   ['Shift + a move key', 'Change that move'],
   ['Shift + 1–6', 'Switch your team'],
   ['Alt + 1–6', 'Switch the opponent’s team'],
-  ['V', 'Paste a set or team for Pokémon 1'],
-  ['Shift + V', 'Paste a set or team for Pokémon 2'],
+  ['V', 'Paste sets or a PokéPaste link for Pokémon 1'],
+  ['Shift + V', 'Paste sets or a PokéPaste link for Pokémon 2'],
   ['T', 'Terastallize Pokémon 1'],
   ['Shift + T', 'Terastallize Pokémon 2'],
   ['X', 'Critical hit for the shown move'],
@@ -38,6 +38,8 @@ export interface Actions {
   swap: () => void;
   doubles: () => void;
   mode: () => void;
+  /** Brings up a Pokémon's editor where only one is shown at a time. */
+  edit: (side: SideKey) => void;
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -63,7 +65,9 @@ export function Shortcuts(actions: Actions) {
     }
     if (e.altKey) return false;
     if (digit === '1' || digit === '2') {
-      focus(`species-${Number(digit) - 1}`);
+      const side = (Number(digit) - 1) as SideKey;
+      actions.edit(side);
+      focus(`species-${side}`);
       return true;
     }
     const key = e.key.toLowerCase();
@@ -71,8 +75,10 @@ export function Shortcuts(actions: Actions) {
     const side = MOVE_KEYS.findIndex((keys) => keys.includes(key)) as SideKey | -1;
     if (side !== -1) {
       const index = (MOVE_KEYS[side] as string).indexOf(key);
-      if (e.shiftKey) focus(`move-${side}-${index}`);
-      else actions.showMove(side, index);
+      if (e.shiftKey) {
+        actions.edit(side);
+        focus(`move-${side}-${index}`);
+      } else actions.showMove(side, index);
       return true;
     }
     const simple: Record<string, () => void> = {

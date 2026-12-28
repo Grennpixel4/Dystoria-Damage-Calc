@@ -121,6 +121,8 @@ export interface PokemonState {
   gender?: 'M' | 'F' | 'N';
   ability: string;
   abilityOn: boolean;
+  /** Abilities of the forms it has left, so switching back restores them. */
+  formAbilities?: Record<string, string>;
   alliesFainted: number;
   item: string;
   /** Times the same move was already used in a row while holding a Metronome. */
@@ -378,6 +380,8 @@ export interface MoveResult {
   /** Percent of the target's max HP. */
   min: number;
   max: number;
+  /** Lowest and highest damage in HP. */
+  range: [number, number];
   rolls: string;
   ko: string;
   text: string;
@@ -461,6 +465,7 @@ export function calculateMatchup({ pokemon, field }: Matchup): [SideResult, Side
           category: result.move.category,
           min: Number(min ?? 0),
           max: Number(max ?? 0),
+          range: result.range(),
           rolls: rollText(result.damage),
           ko: Number(max ?? 0) > 0 ? result.kochance(false).text : '',
           text,
@@ -469,6 +474,29 @@ export function calculateMatchup({ pokemon, field }: Matchup): [SideResult, Side
     };
   };
   return [runSide(0), runSide(1)];
+}
+
+/** The least and most HP a Pokémon can have after a hit. */
+export function hpLeft(maxHP: number, percent: number, range: [number, number] = [0, 0]) {
+  const now = Math.max(1, Math.floor((maxHP * percent) / 100));
+  return [Math.max(0, now - range[1]), Math.max(0, now - range[0])] as const;
+}
+
+/** The HP a critical hit takes, or undefined when it would do the same damage. */
+export function critRange({ pokemon, field }: Matchup, side: SideKey, index: number) {
+  const user = pokemon[side];
+  const target = pokemon[side === 0 ? 1 : 0];
+  const move = user.moves[index];
+  if (!move || move.crit) return undefined;
+  const [normal, crit] = [move, { ...move, crit: true }].map((m) =>
+    damage(
+      buildMove(user, m),
+      buildPokemon(user, field),
+      buildPokemon(target, field),
+      fieldFor(field, side),
+    )?.range(),
+  );
+  return crit && crit[1] > (normal?.[1] ?? 0) ? crit : undefined;
 }
 
 /** The faster Pokémon's strongest move, which is what the current site highlights first. */
