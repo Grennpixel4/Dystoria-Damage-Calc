@@ -301,6 +301,11 @@ export const WEATHER: Record<string, State.Field['weather']> = {
   'Primordial Sea': 'Heavy Rain',
   'Delta Stream': 'Strong Winds',
 };
+type Weather = State.Field['weather'];
+const PRIMAL: Weather[] = ['Harsh Sunshine', 'Heavy Rain', 'Strong Winds'];
+/** The later weather replaces the earlier one, but only Primal weather replaces Primal weather. */
+const laterWeather = (later: Weather, earlier: Weather) =>
+  PRIMAL.includes(earlier) && !PRIMAL.includes(later) ? earlier : (later ?? earlier);
 export const TERRAIN: Record<string, State.Field['terrain']> = {
   'Electric Surge': 'Electric',
   'Hadron Engine': 'Electric',
@@ -313,7 +318,8 @@ export const TERRAIN: Record<string, State.Field['terrain']> = {
 export function fieldAgainst(field: FieldState, mine: string, theirs: string): FieldState {
   const { weather, terrain } = field;
   const next = {
-    weather: (!weather || weather === WEATHER[mine] ? WEATHER[theirs] : undefined) ?? weather,
+    weather:
+      !weather || weather === WEATHER[mine] ? laterWeather(WEATHER[theirs], weather) : weather,
     terrain: (!terrain || terrain === TERRAIN[mine] ? TERRAIN[theirs] : undefined) ?? terrain,
   };
   return next.weather === weather && next.terrain === terrain ? field : { ...field, ...next };
@@ -328,7 +334,7 @@ export function withPokemon(matchup: Matchup, side: SideKey, next: PokemonState)
     const other = pokemon[side === 0 ? 1 : 0].ability;
     field = {
       ...field,
-      weather: WEATHER[next.ability] ?? WEATHER[other],
+      weather: laterWeather(WEATHER[next.ability], WEATHER[other]),
       terrain: TERRAIN[next.ability] ?? TERRAIN[other],
     };
   }
@@ -342,7 +348,7 @@ export function newMatchup(first: string, second: string): Matchup {
     pokemon,
     field: {
       gameType: 'Singles',
-      weather: WEATHER[b] ?? WEATHER[a],
+      weather: laterWeather(WEATHER[b], WEATHER[a]),
       terrain: TERRAIN[b] ?? TERRAIN[a],
       isGravity: false,
       isMagicRoom: false,

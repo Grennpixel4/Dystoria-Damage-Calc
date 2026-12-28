@@ -4,6 +4,7 @@ import {
   bestMove,
   calculateMatchup,
   critRange,
+  fieldAgainst,
   hpLeft,
   loadSet,
   newMatchup,
@@ -30,6 +31,20 @@ describe('matchup', () => {
     matchup = withPokemon(matchup, 0, updatePokemon(attacker, { ability: 'Shroud Call' }));
     expect(matchup.field.weather).toBe('Eerie Fog');
     expect(calculateMatchup(matchup)[0].moves[0]?.max).toBeGreaterThan(0);
+  });
+
+  it('lets only Primal weather replace Primal weather', () => {
+    expect(newMatchup('Groudon-Primal', 'Pelipper').field.weather).toBe('Harsh Sunshine');
+    expect(newMatchup('Pelipper', 'Groudon-Primal').field.weather).toBe('Harsh Sunshine');
+    expect(newMatchup('Groudon-Primal', 'Kyogre-Primal').field.weather).toBe('Heavy Rain');
+    const start = newMatchup('Groudon-Primal', 'Garchomp');
+    const rainy = withPokemon(start, 1, updatePokemon(start.pokemon[1], { ability: 'Drizzle' }));
+    expect(rainy.field.weather).toBe('Harsh Sunshine');
+    const gone = withPokemon(rainy, 0, loadSet('Garchomp'));
+    expect(gone.field.weather).toBe('Rain');
+    const { field } = start;
+    expect(fieldAgainst(field, 'Desolate Land', 'Drizzle')).toBe(field);
+    expect(fieldAgainst(field, 'Desolate Land', 'Delta Stream').weather).toBe('Strong Winds');
   });
 
   it('loads every Dystoria set complete', () => {

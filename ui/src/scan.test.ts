@@ -60,6 +60,7 @@ it.each([
   ['Dusknoir', 100],
   ['Charizard-Mega-Y', 100],
   ['Iron Valiant', 100],
+  ['Groudon-Primal', 100],
 ])('gives the numbers One vs One shows once opened: %s Lv. %i', (name, level) => {
   const matchup = newMatchup(name, 'Mimikyu');
   matchup.pokemon = [atLevel(matchup.pokemon[0], level), matchup.pokemon[1]];
