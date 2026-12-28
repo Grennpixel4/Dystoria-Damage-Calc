@@ -88,8 +88,22 @@ const setdex: Record<string, Record<string, RawSet>> = JSON.parse(
 // Kept apart from gen9.js, which the Update Sets workflow regenerates.
 Object.assign(setdex, dystoriaSets);
 export const BLANK_SET = 'Blank set';
+// National Dex Doubles stays unranked: the main format is singles.
+const SET_PRIORITY = [
+  /^Dystoria /,
+  /^National Dex (?!UU |RU |Ubers |Monotype |Doubles )/,
+  /^National Dex (UU|RU|Ubers) /,
+  /^National Dex Monotype /,
+];
+const setRank = (set: string) => {
+  const rank = SET_PRIORITY.findIndex((format) => format.test(set));
+  return rank < 0 ? SET_PRIORITY.length : rank;
+};
+/** Sets for our main format first; the first one is the default. */
 export const setNames = (species: string) => [
-  ...Object.keys(setdex[species] ?? {}).filter((set) => !set.startsWith('CAP')),
+  ...Object.keys(setdex[species] ?? {})
+    .filter((set) => !set.startsWith('CAP'))
+    .sort((a, b) => setRank(a) - setRank(b)),
   BLANK_SET,
 ];
 

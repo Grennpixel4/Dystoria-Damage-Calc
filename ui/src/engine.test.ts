@@ -47,6 +47,14 @@ describe('matchup', () => {
       }
   });
 
+  it.each([
+    ['Tyranitar-Dystorian', /^Dystoria /],
+    ['Mimikyu', /^National Dex Offensive Utility$/],
+    ['Mewtwo', /^National Dex Ubers /],
+  ])('defaults to a Dystoria or National Dex set: %s', (species, expected) => {
+    expect(loadSet(species).set).toMatch(expected);
+  });
+
   it('applies side conditions to the defender', () => {
     const matchup = newMatchup('Abomasnow', 'Abomasnow');
     const before = calculateMatchup(matchup)[0].moves[1]?.max ?? 0;

@@ -19,7 +19,7 @@ export function loadSession(): Session {
   } catch {
     // Blocked storage, or a saved Pokémon the calculator no longer has: use the default.
   }
-  return { matchup: newMatchup('Mimikyu', 'Dragapult'), teams: [NO_TEAM, NO_TEAM] };
+  return { matchup: newMatchup('Mimikyu', 'Tyranitar-Dystorian'), teams: [NO_TEAM, NO_TEAM] };
 }
 
 export function saveSession({ matchup, teams }: Session) {
